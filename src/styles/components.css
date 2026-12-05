@@ -1,355 +1,81 @@
-/* Cards, people, publications, gallery, links, contact. */
+/*
+ * Components. No cards, no shadows, no hover motion: rules, the rail and type
+ * do the structuring, and images are figures with legends.
+ */
 
-/* ---------------------------------------------------------------- Buttons */
+/* --------------------------------------------------------- Prose blocks */
 
-.button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-5);
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-size: var(--text-sm);
-  font-weight: 650;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background var(--transition), transform var(--transition),
-    border-color var(--transition), box-shadow var(--transition);
+.section-block {
+  display: flow-root;
 }
 
-.button:hover {
-  background: var(--accent-strong);
-  color: var(--accent-contrast);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 32%, transparent);
+.section-block + .section-block {
+  margin-top: var(--space-8);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--rule);
 }
 
-/* Pressing it settles back down, so the click has somewhere to land. */
-.button:active {
-  transform: translateY(0);
-  box-shadow: none;
+.block-title,
+.prose > .block-title {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
-/* Buttons that carry a trailing arrow: the arrow leads the way on hover. */
-.button svg {
-  transition: transform var(--transition);
-}
-
-.button:hover svg {
-  transform: translateX(3px);
-}
-
-.button--ghost {
-  background: transparent;
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
-.button--ghost:hover {
-  background: var(--surface);
-  color: var(--accent);
-  border-color: var(--accent);
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 18%, transparent);
-}
-
-.button--onImage {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.5);
-  color: #fff;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-
-.button--onImage:hover {
-  background: rgba(255, 255, 255, 0.24);
-  color: #fff;
-}
-
-.button-row {
+/* The scale and subject of a block, set under its heading. */
+.block-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-1) var(--space-3);
+  font-family: var(--font-head);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.block-title + .block-meta {
   margin-top: var(--space-2);
 }
 
-/* ------------------------------------------------------------------ Grids */
-
-.grid {
-  display: grid;
-  gap: var(--space-5);
-}
-
-/* Link tiles: compact, so a page of them reads as a list, not a wall. */
-.grid--cards {
-  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
-  gap: var(--space-4);
-}
-
-.grid--people {
-  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
-}
-
-.grid--wide {
-  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
-}
-
-/* ------------------------------------------------------------------ Cards */
-
-.card {
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  box-shadow: var(--shadow-sm);
-  transition: border-color var(--transition), box-shadow var(--transition),
-    transform var(--transition), background var(--transition);
-}
-
-.card--link:hover {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-4px);
-}
-
-/* The domain line is the quietest part of the card, so it is what wakes up. */
-.card--link .card__meta svg {
-  transition: transform var(--transition), color var(--transition);
-}
-
-.card--link:hover .card__meta {
-  color: var(--accent);
-}
-
-.card--link:hover .card__meta svg {
-  transform: translate(2px, -2px);
-}
-
-.card--link:hover .card__title {
-  color: var(--accent);
-}
-
-.card__title {
-  font-size: var(--text-base);
-  font-weight: 650;
-  line-height: var(--leading-snug);
-  transition: color var(--transition);
-}
-
-.card__title a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.card__title a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.card__body {
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-}
-
-.card--link {
-  position: relative;
-}
-
-.card__meta {
-  margin-top: auto;
-  padding-top: var(--space-2);
-  font-size: var(--text-xs);
-  color: var(--text-faint);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  overflow-wrap: anywhere;
-  transition: color var(--transition);
-}
-
-.card__index {
+.block-meta__scale {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: var(--accent);
-  letter-spacing: 0.08em;
+  color: var(--lamp-ink);
+  padding-top: 0.1em;
 }
 
-/* ------------------------------------------------- Cards over a picture */
-
-/*
- * A card carrying its own image behind the words, under a scrim — the banner's
- * treatment at card size.
- *
- * The scrim is not decoration. These pictures are micrographs and diagrams with
- * no reliable light or dark half, so the only way to promise the headline stays
- * readable is to lay a heavy, fixed wash over all of it and set the text light
- * on top regardless of the page theme.
- */
-/*
- * The text here is set in literal light values rather than `--text-inverse`,
- * which flips to near-black in dark mode. The scrim below does not flip — it is
- * the same dark wash in both themes, because the pictures are micrographs with
- * no reliably light or dark half — so text keyed to the theme came out black on
- * black. What sits over the scrim has to be keyed to the scrim.
- */
-.card--onImage {
-  overflow: hidden;
-  min-height: 15rem;
-  color: #f7fbfd;
-  border-color: rgba(255, 255, 255, 0.16);
+.section__lead,
+.prose .section__lead {
+  font-size: var(--text-lg);
+  color: var(--ink-muted);
 }
 
-.card--onImage .card__title,
-.card--onImage .card__title a {
-  color: #f7fbfd;
-}
-
-.card__media,
-.card__scrim {
-  position: absolute;
-  inset: 0;
-}
-
-.card__media {
-  z-index: 0;
-}
-
-/*
- * `cover` fills the card and crops the rest. The min/max pair overrides the
- * width and height attributes on the tag itself, which are there to stop the
- * page jumping as images load and would otherwise fix this one at its own size.
- */
-.card__media img {
-  width: 100%;
-  height: 100%;
-  min-width: 100%;
-  min-height: 100%;
-  max-width: none;
-  max-height: none;
-  object-fit: cover;
-  transition: transform var(--transition-slow);
-}
-
-.card__scrim {
-  z-index: 1;
-  background: linear-gradient(
-    160deg,
-    rgba(6, 22, 33, 0.92) 0%,
-    rgba(6, 22, 33, 0.8) 55%,
-    rgba(6, 22, 33, 0.66) 100%
-  );
-}
-
-/* Everything that is not the picture sits above it. */
-.card--onImage > :not(.card__media):not(.card__scrim) {
-  position: relative;
-  z-index: 2;
-}
-
-.card--onImage .card__body {
-  color: rgba(247, 251, 253, 0.85);
-}
-
-.card--onImage .card__meta {
-  color: rgba(247, 251, 253, 0.7);
-}
-
-/*
- * On hover the picture leans in slightly and the accent colour steps aside:
- * the site's teal is chosen to sit on the page background, not on a photograph.
- */
-.card--onImage:hover .card__media img {
-  transform: scale(1.04);
-}
-
-.card--onImage:hover .card__title,
-.card--onImage:hover .card__title a,
-.card--onImage:hover .card__meta {
-  color: #f7fbfd;
-}
-
-/* ---------------------------------------------------------------- Figures */
-
+/* A figure floats beside the text, which then closes over beneath it. */
 .figure {
   margin: 0;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-.figure:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-md);
+.section-block--figure > .figure {
+  float: right;
+  width: min(44%, 26rem);
+  margin: 0.35rem 0 var(--space-5) var(--space-7);
 }
 
 .figure img {
   width: 100%;
   height: auto;
-  transition: transform var(--transition-slow);
-}
-
-.figure:hover img {
-  transform: scale(1.02);
+  background: var(--figure-plate);
 }
 
 .figure figcaption {
-  padding: var(--space-3) var(--space-4);
+  margin-top: var(--space-3);
+  font-family: var(--font-head);
   font-size: var(--text-sm);
-  color: var(--text-muted);
-  border-top: 1px solid var(--border);
+  line-height: 1.5;
+  color: var(--ink-muted);
 }
 
-/*
- * Ordinary block flow, not a grid — see the note in `prosePanel`. A grid or
- * flex container here would refuse to overlap the floated figure below and sit
- * in a narrow column beside it all the way down.
- *
- * `flow-root` so the block still contains its float and keeps its full height.
- */
-.section-block {
-  display: flow-root;
-}
-
-.section-block > .callout,
-.section-block > .section-block__papers {
-  margin-top: var(--space-5);
-}
-
-/*
- * A block with a figure sets the picture beside the opening of the text and
- * lets the rest of the writing run on underneath it.
- *
- * Two equal columns was the obvious layout and the wrong one: these sections
- * are several times taller than a picture, so the right-hand column ran out of
- * image a third of the way down and left a long empty channel beside the text.
- * A float has no such problem — the words simply close over the bottom of the
- * picture and carry on.
- */
-.section-block--figure > .figure {
-  float: right;
-  width: min(40%, 22rem);
-  margin: 0 0 var(--space-4) var(--space-6);
-}
-
-/*
- * These two have a background and a border of their own, so unlike a paragraph
- * they cannot tuck under the picture — a block box overlaps a float even where
- * its line boxes do not. They start below it instead.
- */
-.section-block--figure > .callout,
-.section-block--figure > .section-block__papers {
-  clear: right;
-}
-
-/* Too narrow to wrap around anything: the picture goes back on top. */
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .section-block--figure > .figure {
     float: none;
     width: 100%;
@@ -357,425 +83,561 @@
   }
 }
 
-.section-block + .section-block {
-  margin-top: var(--space-7);
-}
-
-/* -------------------------------------------------------------- Stories */
-
-/*
- * A research story: the same block, with a topic above the heading, a
- * standfirst below it, a line on why the work matters, and the papers it rests
- * on. A rule above each one separates a run of them without boxing them in.
- */
-.section-block--story {
-  border-top: 1px solid var(--border);
-  padding-top: var(--space-6);
-}
-
-/* The topic belongs to the heading, so it sits tight against it. */
-.section-block--story .prose > .section__eyebrow + h3 {
-  margin-top: var(--space-2);
-}
-
-.section-block--story .prose > .section__lead {
-  margin-top: var(--space-3);
-  font-family: var(--font-serif);
-  line-height: var(--leading-snug);
-}
-
-/*
- * Why it matters. A quiet panel rather than a coloured box: it is the author
- * stepping back for a sentence, not a warning.
- */
+/* "Why it matters": a ruled note in the reading column, not a box. */
 .callout {
-  border-left: 3px solid var(--accent);
-  background: var(--surface);
-  border-radius: 0 var(--radius) var(--radius) 0;
-  padding: var(--space-4);
-  color: var(--text-muted);
+  margin-top: var(--space-5);
+  max-width: var(--measure);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
 }
 
 .callout__label {
   display: block;
+  font-family: var(--font-head);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
   margin-bottom: var(--space-1);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
 }
 
 .section-block__papers {
-  display: grid;
-  gap: var(--space-3);
+  margin-top: var(--space-6);
+  max-width: var(--measure);
 }
 
 .section-block__label {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-}
-
-/* The trail under a story is a footnote to it, not the publications page. */
-.pub-list--trail {
-  gap: var(--space-4);
+  font-family: var(--font-head);
   font-size: var(--text-sm);
+  font-weight: 600;
+  margin-bottom: var(--space-3);
 }
 
-/* ----------------------------------------------------------------- People */
+/* Two-column term / detail rows: grants, dates, a CV. */
+.cv {
+  display: grid;
+  max-width: var(--measure);
+  border-top: 1px solid var(--rule);
+}
+
+.cv__row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--rule);
+}
+
+.cv__term {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cv__detail {
+  margin: 0;
+}
+
+.cv--facts {
+  margin-top: var(--space-6);
+}
+
+@media (max-width: 560px) {
+  .cv__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}
+
+/* ------------------------------------------------------------ Story list */
+
+.story-list {
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.story-row {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+  padding-block: var(--space-5);
+  border-bottom: 1px solid var(--rule);
+}
+
+.story-row--plain {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.story-row__figure img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--plate);
+}
+
+.story-row__title {
+  font-size: var(--text-xl);
+}
+
+.story-row__title a {
+  text-decoration-color: var(--rule-strong);
+}
+
+.story-row__title a:hover {
+  text-decoration-color: var(--lamp);
+}
+
+.story-row .block-meta {
+  margin-top: var(--space-2);
+}
+
+.story-row__body {
+  margin-top: var(--space-2);
+  color: var(--ink-muted);
+  max-width: var(--measure);
+}
+
+@media (max-width: 560px) {
+  .story-row {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}
+
+/* ---------------------------------------------------------------- People */
+
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr));
+  gap: var(--space-7) var(--space-6);
+}
 
 .person {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
 }
 
 .person__portrait {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  transition: border-color var(--transition), box-shadow var(--transition);
-}
-
-.person__portrait img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform var(--transition-slow);
+  max-width: 11rem;
 }
 
-/*
- * Hovering anywhere on the card warms the portrait. The photo scales inside a
- * fixed frame, so the grid never shifts.
- */
-.person:hover .person__portrait {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-md);
-}
-
-.person:hover .person__portrait img {
-  transform: scale(1.05);
-}
-
-.person:hover .person__initials {
-  transform: scale(1.06);
-}
-
-/* Fallback shown when nobody has uploaded a photo yet. */
+.person__portrait img,
 .person__initials {
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--plate);
+}
+
+.person__initials {
   display: grid;
   place-items: center;
-  font-size: clamp(2rem, 6vw, 3rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--accent);
-  background: linear-gradient(150deg, var(--accent-soft), var(--surface));
-  transition: transform var(--transition-slow);
+  font-family: var(--font-head);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.person__portrait-link {
+  display: block;
+}
+
+.person__text {
+  display: grid;
+  gap: var(--space-1);
 }
 
 .person__name {
   font-size: var(--text-lg);
-  font-weight: 650;
-  line-height: var(--leading-snug);
+  font-weight: 600;
+}
+
+.person__name a {
+  text-decoration-color: var(--rule-strong);
+}
+
+.person__name a:hover {
+  text-decoration-color: var(--lamp);
 }
 
 .person__role {
+  font-family: var(--font-head);
   font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--accent);
+  color: var(--ink-muted);
 }
 
 .person__focus,
-.person__bio {
+.person__email {
   font-size: var(--text-sm);
-  color: var(--text-muted);
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.person__label {
+  display: block;
+  font-family: var(--font-head);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .person__bio {
-  line-height: var(--leading-normal);
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
 }
 
+.person__more {
+  margin-top: var(--space-2);
+  font-family: var(--font-head);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* The principal investigator: portrait beside a full reading column. */
 .person--lead {
-  display: grid;
-  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
-  gap: var(--space-6);
-  align-items: start;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-5);
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: var(--space-7);
 }
 
-@media (max-width: 640px) {
-  .person--lead {
-    grid-template-columns: 1fr;
-  }
-  .person--lead .person__portrait {
-    max-width: 12rem;
-  }
+.person--lead .person__portrait {
+  max-width: none;
 }
 
 .person--lead .person__name {
   font-size: var(--text-2xl);
 }
 
-/* ---------------------------------------------- Profile + citation links */
+.person--lead .person__role {
+  font-size: var(--text-base);
+}
 
-/*
- * Rendered only when the editor supplied the field. An empty list produces no
- * element at all, so a card with no links has no leftover gap.
- */
+.person--lead .person__focus {
+  font-size: var(--text-base);
+}
+
+.person--lead .prose {
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 700px) {
+  .person--lead {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .person--lead .person__portrait {
+    max-width: 12rem;
+  }
+
+  .people {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-4);
+  }
+}
+
+/* Profile links: ORCID, Scholar and the rest, as a quiet row of words. */
 .profile-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
   list-style: none;
   padding: 0;
-  margin-top: var(--space-1);
+  margin-top: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
 }
 
 .profile-link {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  padding: 0.25rem 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-full);
-  background: var(--surface);
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  text-decoration: none;
-  transition: border-color var(--transition), color var(--transition),
-    background var(--transition), transform var(--transition-fast);
+  gap: 0.35rem;
+  font-family: var(--font-head);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  text-decoration-color: var(--rule-strong);
 }
 
 .profile-link:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-soft);
-  transform: translateY(-2px);
-}
-
-.profile-link:active {
-  transform: translateY(0);
+  color: var(--ink);
+  text-decoration-color: var(--lamp);
 }
 
 .profile-link svg {
-  width: 0.875rem;
-  height: 0.875rem;
-  flex: none;
+  width: 0.95em;
+  height: 0.95em;
 }
 
-/* ----------------------------------------------------------- Publications */
-
-.pub-year {
-  display: grid;
-  grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
-  gap: var(--space-5);
-  padding-block: var(--space-6);
-  border-top: 1px solid var(--border);
-}
-
-.pub-year:first-child {
-  border-top: 0;
-  padding-top: var(--space-2);
-}
-
-.pub-year__label {
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  color: var(--text-faint);
-  letter-spacing: -0.03em;
-  position: sticky;
-  top: calc(var(--header-height) + var(--space-4));
-  align-self: start;
-}
+/* ---------------------------------------------------------- Publications */
 
 .pub-list {
   list-style: none;
   padding: 0;
-  display: grid;
-  gap: var(--space-5);
+  max-width: 78ch;
 }
 
 .pub {
-  display: grid;
-  gap: var(--space-3);
-  padding-left: var(--space-4);
-  border-left: 2px solid var(--border);
-  transition: border-left-color var(--transition), transform var(--transition);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--rule);
 }
 
-.pub:hover {
-  border-left-color: var(--accent);
-  transform: translateX(3px);
+.pub:first-child {
+  border-top: 1px solid var(--rule);
 }
 
 .pub__citation {
-  line-height: var(--leading-normal);
+  line-height: 1.6;
 }
 
-.pub__citation strong {
-  color: var(--text);
-  font-weight: 700;
+.pub__citation strong,
+.pub__citation b {
+  font-weight: 600;
 }
 
-/* Buttons, not a bulleted list — the same reset `.profile-links` gets. */
 .pub__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
   list-style: none;
   padding: 0;
+  margin-top: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
 }
 
-@media (max-width: 700px) {
-  .pub-year {
-    grid-template-columns: 1fr;
-    gap: var(--space-4);
-  }
-  .pub-year__label {
-    position: static;
-    font-size: var(--text-xl);
+.pub__links .profile-link {
+  font-size: var(--text-xs);
+}
+
+.pub-list--trail .pub {
+  padding-block: var(--space-3);
+}
+
+.pub-list--trail .pub__citation {
+  font-size: var(--text-sm);
+}
+
+.pub-year + .pub-year {
+  margin-top: var(--space-7);
+}
+
+.pub-year__label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink);
+  margin-bottom: var(--space-3);
+}
+
+/* The PI's other work: folded away behind one ruled line. */
+.pub-aside {
+  max-width: 78ch;
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.pub-aside__summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-head);
+}
+
+.pub-aside__summary::-webkit-details-marker {
+  display: none;
+}
+
+.pub-aside__summary::before,
+.roster__summary::before {
+  content: "Show";
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--lamp);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  min-width: 2.75rem;
+}
+
+.pub-aside[open] > .pub-aside__summary::before,
+.roster[open] > .roster__summary::before {
+  content: "Hide";
+}
+
+.pub-aside__title {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.pub-aside__count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.pub-aside__body {
+  padding-bottom: var(--space-6);
+}
+
+.pub-aside__body .pub-year__label {
+  font-size: var(--text-lg);
+}
+
+/* ------------------------------------------------------------- Rosters */
+
+.roster-grid {
+  display: grid;
+  gap: 0;
+  max-width: 78ch;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.roster {
+  border-bottom: 1px solid var(--rule);
+}
+
+.roster__summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-head);
+}
+
+.roster__summary::-webkit-details-marker {
+  display: none;
+}
+
+.roster__title {
+  font-weight: 600;
+}
+
+.roster__count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.roster__list {
+  padding: 0 0 var(--space-5) 1.5rem;
+  display: grid;
+  gap: var(--space-2);
+  columns: 2;
+}
+
+.roster__item {
+  break-inside: avoid;
+}
+
+.roster__name {
+  display: block;
+}
+
+.roster__affiliation {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+@media (max-width: 640px) {
+  .roster__list {
+    columns: 1;
   }
 }
 
-/* ---------------------------------------------------------------- Gallery */
+/* --------------------------------------------------------------- Gallery */
 
 .gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--space-5);
 }
 
 .gallery__item {
-  position: relative;
+  appearance: none;
+  border: 0;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--surface);
+  background: none;
+  text-align: left;
   cursor: zoom-in;
-  aspect-ratio: 4 / 3;
-  transition: border-color var(--transition), box-shadow var(--transition),
-    transform var(--transition);
-}
-
-.gallery__item:hover,
-.gallery__item:focus-visible {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-3px);
+  display: grid;
+  gap: var(--space-2);
+  color: inherit;
 }
 
 .gallery__item img {
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
-  transition: transform var(--transition-slow);
-}
-
-.gallery__item:hover img,
-.gallery__item:focus-visible img {
-  transform: scale(1.06);
+  background: var(--plate);
 }
 
 .gallery__caption {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  padding: var(--space-4) var(--space-3) var(--space-2);
-  background: linear-gradient(to top, rgba(6, 22, 33, 0.85), transparent);
-  color: #fff;
-  font-size: var(--text-xs);
-  text-align: left;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity var(--transition), transform var(--transition);
+  font-family: var(--font-head);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--ink-muted);
 }
 
-.gallery__item:hover .gallery__caption,
-.gallery__item:focus-visible .gallery__caption {
-  opacity: 1;
-  transform: none;
+.gallery__item:hover .gallery__caption {
+  color: var(--ink);
 }
 
-/* ----------------------------------------------------------------- Albums */
+@media (max-width: 560px) {
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
 
-/*
- * An album reads as a pile of prints on a desk: the cover square on top, two
- * more photos slipping out from under it. That is the whole reason the closed
- * state exists — a flat thumbnail would say "one photo", and the stack says
- * "a set of them, click me". Opening one hands its row of the grid over to the
- * photographs themselves.
- */
-
+/* An album: a still stack of prints that opens into a grid. */
 .album-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
-  /* Wider than the photo grid: the sheets fan outside their own box. */
-  gap: var(--space-6);
-  align-items: start;
-}
-
-.album {
-  border-radius: var(--radius-lg);
-  transition: background var(--transition);
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--space-7) var(--space-6);
 }
 
 .album[open] {
-  /* The opened album takes the full width; a grid of photos inside one narrow
-     column of a grid would be two thumbnails wide. */
   grid-column: 1 / -1;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
 }
 
 .album__summary {
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-2);
+  gap: var(--space-4);
   cursor: pointer;
-  list-style: none; /* Safari shows its own triangle without this. */
-  border-radius: var(--radius-lg);
+  list-style: none;
 }
 
 .album__summary::-webkit-details-marker {
   display: none;
 }
 
-.album__summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
 .album__stack {
   position: relative;
   display: block;
   aspect-ratio: 4 / 3;
+  margin-right: 12px;
+  margin-top: 12px;
 }
 
 .album__sheet {
   position: absolute;
   inset: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-  transform-origin: center bottom;
-  transition: transform var(--transition), box-shadow var(--transition),
-    border-color var(--transition), opacity var(--transition);
+  background: var(--plate);
+  outline: 1px solid var(--ground);
 }
 
 .album__sheet img {
@@ -784,892 +646,341 @@
   object-fit: cover;
 }
 
-/* 1 is the cover and stays square to the reader; 2 and 3 lean out behind it. */
 .album__sheet[data-sheet="2"] {
-  transform: rotate(3.5deg) translate(4px, -4px);
+  transform: translate(6px, -6px);
 }
 
 .album__sheet[data-sheet="3"] {
-  transform: rotate(-4.5deg) translate(-5px, -7px);
-}
-
-.album__summary:hover .album__sheet[data-sheet="1"],
-.album__summary:focus-visible .album__sheet[data-sheet="1"] {
-  transform: translateY(-4px);
-  border-color: var(--accent);
-  box-shadow: var(--shadow-lg);
-}
-
-.album__summary:hover .album__sheet[data-sheet="2"],
-.album__summary:focus-visible .album__sheet[data-sheet="2"] {
-  transform: rotate(7deg) translate(12px, -8px);
-}
-
-.album__summary:hover .album__sheet[data-sheet="3"],
-.album__summary:focus-visible .album__sheet[data-sheet="3"] {
-  transform: rotate(-8deg) translate(-13px, -11px);
+  transform: translate(12px, -12px);
 }
 
 .album__meta {
   display: grid;
   gap: 0.15rem;
-  padding-inline: var(--space-2);
+  font-family: var(--font-head);
 }
 
 .album__title {
-  font-weight: 650;
-  font-size: var(--text-base);
-  line-height: var(--leading-snug);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
 }
 
-/* Our own marker, so it can rotate when the album opens. */
-.album__title::after {
-  content: "";
-  display: inline-block;
-  width: 0.4rem;
-  height: 0.4rem;
-  margin-left: 0.45rem;
-  vertical-align: 0.15rem;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-  opacity: 0.5;
-  transition: transform var(--transition);
-}
-
-.album[open] .album__title::after {
-  transform: rotate(-135deg);
+.album__summary:hover .album__title {
+  text-decoration-color: var(--lamp);
 }
 
 .album__date,
 .album__count {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
 }
 
 .album__count {
-  color: var(--text-faint);
   font-family: var(--font-mono);
+  font-size: var(--text-xs);
 }
 
 .album__caption {
-  margin-top: var(--space-1);
+  font-family: var(--font-body);
   font-size: var(--text-sm);
-  color: var(--text-muted);
-  line-height: var(--leading-snug);
+  color: var(--ink-muted);
+  margin-top: var(--space-1);
 }
 
-/* Open: the stack has done its job, so it shrinks to a marker beside the title
-   and gives the width back to the photographs. */
-.album[open] .album__summary {
-  grid-template-columns: 4.5rem 1fr;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4);
-}
-
-.album[open] .album__sheet[data-sheet="2"],
-.album[open] .album__sheet[data-sheet="3"] {
-  opacity: 0;
+.album[open] .album__stack {
+  display: none;
 }
 
 .album__body {
-  padding: 0 var(--space-4) var(--space-4);
-  border-top: 1px solid var(--border);
-  padding-top: var(--space-4);
+  margin-top: var(--space-5);
 }
 
-@media (max-width: 600px) {
-  .album-grid {
-    gap: var(--space-5);
-  }
-  .album__body {
-    padding-inline: var(--space-2);
-  }
-}
 /* --------------------------------------------------------------- Lightbox */
 
 .lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
   border: 0;
   padding: 0;
-  width: 100%;
-  max-width: 100%;
-  height: 100%;
-  max-height: 100%;
-  background: transparent;
+  background: var(--overlay);
+  color: #eef3f6;
 }
 
 .lightbox::backdrop {
   background: var(--overlay);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
 }
 
 .lightbox__inner {
   height: 100%;
   display: grid;
-  place-items: center;
-  padding: var(--space-5);
-  gap: var(--space-3);
-  grid-template-rows: 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--gutter);
+}
+
+.lightbox__bar {
+  grid-row: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-5);
+}
+
+.lightbox .text-button {
+  color: #eef3f6;
+}
+
+.lightbox .text-button:hover {
+  text-decoration-color: #d49d43;
 }
 
 .lightbox img {
+  grid-row: 2;
+  justify-self: center;
+  align-self: center;
   max-width: 100%;
-  max-height: 78vh;
+  max-height: 100%;
   object-fit: contain;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-lg);
 }
 
 .lightbox__caption {
-  color: #f4fafd;
-  font-size: var(--text-sm);
+  grid-row: 3;
   text-align: center;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
-}
-
-/* The image scales up as the dialog opens rather than simply appearing. */
-@keyframes lightbox-in {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-}
-
-.lightbox[open] img {
-  animation: lightbox-in 280ms var(--ease-out) both;
-}
-
-.lightbox__close,
-.lightbox__nav {
-  position: absolute;
-  top: var(--space-4);
-  right: var(--space-4);
-  width: 2.5rem;
-  height: 2.5rem;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: var(--radius-full);
-  background: rgba(6, 22, 33, 0.55);
-  color: #fff;
-  cursor: pointer;
-  transition: background var(--transition), transform var(--transition),
-    border-color var(--transition);
-}
-
-.lightbox__nav {
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.lightbox__nav--prev {
-  left: var(--space-4);
-  right: auto;
-}
-
-/* An album of one photo has nowhere to arrow to, so the script hides these —
-   which needs saying out loud, because `display: grid` above beats `[hidden]`. */
-.lightbox__nav[hidden] {
-  display: none;
-}
-
-.lightbox__close:hover,
-.lightbox__nav:hover {
-  background: rgba(6, 22, 33, 0.9);
-  border-color: rgba(255, 255, 255, 0.75);
-}
-
-/*
- * The nav buttons are already translated to sit on the centre line, so their
- * hover has to carry that translate through or they would jump to the top.
- */
-.lightbox__close:hover {
-  transform: scale(1.1);
-}
-
-.lightbox__nav:hover {
-  transform: translateY(-50%) scale(1.1);
-}
-
-/* ------------------------------------------------------------------ Stats */
-
-/*
- * A row of headline counts, each opening out into the parts that make it up.
- * Three tiles side by side; they stack on a narrow screen.
- */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-  gap: var(--space-4);
-  align-items: start;
-}
-
-.stat {
-  padding: var(--space-4);
-  display: grid;
-  gap: 0.15rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  transition: border-color var(--transition), transform var(--transition),
-    box-shadow var(--transition);
-}
-
-.stat:hover {
-  border-color: var(--accent);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
-}
-
-/*
- * Plain text ink, not the accent. Colouring these would suggest the three tiles
- * encode different kinds of thing; they are all simply counts, so size and
- * position carry the emphasis instead.
- *
- * Proportional figures deliberately — `tabular-nums` gives every digit the width
- * of a zero, which reads loose at this size. The breakdown column below is the
- * place that needs fixed widths.
- */
-.stat__value {
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  color: var(--text);
-}
-
-.stat__label {
+  font-family: var(--font-head);
   font-size: var(--text-sm);
-  line-height: var(--leading-snug);
-  color: var(--text-muted);
-}
-
-.stat__breakdown {
-  margin: var(--space-3) 0 0;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
-  display: grid;
-  gap: var(--space-2);
-}
-
-.stat__row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  font-size: var(--text-xs);
-}
-
-.stat__row dt {
-  color: var(--text-muted);
-  min-width: 0;
-}
-
-/* A column of numbers that has to line up, so fixed-width digits belong here. */
-.stat__row dd {
-  margin: 0;
-  flex: none;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--accent);
+  color: #a9bccb;
 }
 
 /* ---------------------------------------------------------------- Contact */
 
 .contact-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
-  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-7);
+  padding-top: var(--space-2);
 }
 
-.contact-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-5);
-  display: grid;
-  gap: var(--space-3);
-  align-content: start;
-  transition: border-color var(--transition), transform var(--transition),
-    box-shadow var(--transition);
-}
-
-.contact-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
-}
-
-.contact-card h3 svg {
-  transition: transform var(--transition), color var(--transition);
-}
-
-.contact-card:hover h3 svg {
-  color: var(--accent);
-  transform: scale(1.15);
-}
-
-.contact-card h3 {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+.contact-card h2 {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--rule-strong);
 }
 
 .contact-card address {
   font-style: normal;
-  line-height: var(--leading-normal);
+  line-height: 1.7;
 }
 
 .contact-card ul {
   list-style: none;
   padding: 0;
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
+}
+
+.contact-card li {
+  display: grid;
 }
 
 .contact-card__label {
-  display: block;
+  font-family: var(--font-head);
   font-size: var(--text-xs);
-  color: var(--text-faint);
+  color: var(--ink-muted);
 }
 
-/* ------------------------------------------------------- Rosters (lists) */
+/* ------------------------------------------------------- Links, resources */
 
-/*
- * Collapsible name lists, side by side on a wide screen and stacked on a
- * narrow one. Native `<details>`, so they open without JavaScript, are keyboard
- * operable for free, and find-in-page opens them to reveal a match.
- */
-.roster-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
-  gap: var(--space-4);
-  align-items: start;
-}
-
-.roster {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  transition: border-color var(--transition), box-shadow var(--transition);
-}
-
-.roster[open] {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
-}
-
-.roster__summary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  cursor: pointer;
-  font-weight: 650;
-  list-style: none; /* Safari shows its own triangle without this. */
-  border-radius: var(--radius);
-  transition: background var(--transition), color var(--transition);
-}
-
-.roster__summary::-webkit-details-marker {
-  display: none;
-}
-
-.roster__summary:hover {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-/* Our own marker, so it can rotate when the list opens. */
-.roster__summary::after {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-left: auto;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg) translate(-2px, -2px);
-  transition: transform var(--transition);
-  opacity: 0.6;
-}
-
-.roster[open] .roster__summary::after {
-  transform: rotate(-135deg);
-}
-
-.roster__title {
-  font-size: var(--text-base);
-}
-
-.roster__count {
-  flex: none;
-  min-width: 1.5rem;
-  padding: 0.1rem 0.45rem;
-  border-radius: var(--radius-full);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  text-align: center;
-}
-
-.roster__list {
-  margin: 0;
-  padding: 0 var(--space-4) var(--space-4);
+.link-list {
   list-style: none;
-  counter-reset: roster;
-  display: grid;
-  gap: var(--space-2);
-  border-top: 1px solid var(--border);
-  padding-top: var(--space-3);
+  padding: 0;
+  max-width: 78ch;
+  border-top: 1px solid var(--rule);
 }
 
-.roster__item {
-  display: grid;
-  gap: 0.1rem;
-  padding-left: var(--space-4);
-  position: relative;
-  font-size: var(--text-sm);
-  counter-increment: roster;
+.link-row {
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--rule);
 }
 
-.roster__item::before {
-  content: counter(roster);
-  position: absolute;
-  left: 0;
-  top: 0.1rem;
+.link-row__title {
+  font-size: var(--text-lg);
+}
+
+.link-row__body {
+  margin-top: var(--space-1);
+  color: var(--ink-muted);
+}
+
+.link-row__host {
+  margin-top: var(--space-2);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: var(--text-faint);
+  color: var(--ink-faint);
 }
 
-.roster__name {
-  font-weight: 600;
-}
-
-.roster__affiliation {
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-}
-
-/* --------------------------------------------------------------- Profiles */
-
-/* The "Full profile" line at the foot of a card that has a page behind it. */
-.person__more {
-  margin-top: auto;
-  padding-top: var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.person__more a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.person__more a:hover {
-  text-decoration: underline;
-}
-
-.person__more svg {
-  width: 1em;
-  height: 1em;
-  transition: transform var(--transition);
-}
-
-.person__more a:hover svg {
-  transform: translateX(3px);
-}
-
-.person__name a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.person__name a:hover {
-  color: var(--accent);
-}
-
-.person__portrait-link {
-  display: block;
-  height: 100%;
-}
+/* ---------------------------------------------------- Profiles, resources */
 
 .profile__back {
-  margin-bottom: var(--space-5);
+  padding-top: var(--space-6);
+  font-family: var(--font-head);
   font-size: var(--text-sm);
-}
-
-.profile__back a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: var(--text-muted);
-  text-decoration: none;
-}
-
-.profile__back a:hover {
-  color: var(--accent);
-}
-
-.profile__back svg {
-  width: 1em;
-  height: 1em;
 }
 
 .profile__head {
   display: grid;
-  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  grid-template-columns: 13rem minmax(0, 1fr);
   gap: var(--space-6);
-  align-items: start;
-  margin-bottom: var(--space-6);
+  align-items: end;
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--rule);
 }
 
 .profile__portrait {
-  aspect-ratio: 4 / 5;
+  max-width: none;
 }
 
 .profile__intro {
   display: grid;
-  gap: var(--space-3);
-  align-content: start;
+  gap: var(--space-2);
 }
 
 .profile__focus {
   font-size: var(--text-lg);
-  line-height: var(--leading-snug);
-  color: var(--text);
 }
 
 .profile__email {
+  font-family: var(--font-head);
   font-size: var(--text-sm);
 }
 
 .profile__bio {
-  margin-bottom: var(--space-7);
+  margin-top: var(--space-7);
 }
 
 .profile-section {
-  margin-bottom: var(--space-7);
+  margin-top: var(--space-8);
 }
 
 .profile-section__title {
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-5);
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--border);
-  font-size: var(--text-xl);
 }
 
 .profile-section__count {
-  padding: 0.1rem 0.5rem;
-  border-radius: var(--radius-full);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: var(--text-xs);
-  font-weight: 700;
-}
-
-/*
- * A CV is two columns, and the left one is a scannable list of years or posts.
- * The term column is fixed rather than shrink-to-fit so that the details start
- * on the same line down the whole page — the eye reads the dates as a column,
- * which is the entire point of writing a CV this way.
- */
-.cv {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.cv__row {
-  display: grid;
-  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
-  gap: var(--space-2) var(--space-4);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border);
-}
-
-.cv__row:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.cv__term {
-  font-weight: 650;
+  font-family: var(--font-mono);
   font-size: var(--text-sm);
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-}
-
-.cv__detail {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  line-height: var(--leading-normal);
-}
-
-.cv--facts .cv__term {
-  color: var(--text-faint);
-  font-weight: 600;
-}
-
-@media (max-width: 700px) {
-  .profile__head {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-  }
-  .profile__portrait {
-    max-width: 12rem;
-  }
-  .cv__row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.15rem;
-  }
-}
-
-/* --------------------------------------------------------------- Notices */
-
-.empty-note {
-  padding: var(--space-6);
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  text-align: center;
-}
-
-.empty-note code {
-  background: var(--bg);
-}
-
-/* ------------------------------------- The PI's other publications */
-
-/*
- * A `<details>`, like the alumni rosters, and for the same reasons: it opens
- * with JavaScript switched off, it is keyboard operable for free, and
- * find-in-page opens it to reveal a match inside. Closed by default because
- * this list is longer than the lab's own and is not what most readers came
- * for — but it is one click away rather than missing.
- */
-.pub-aside {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  transition: border-color var(--transition), box-shadow var(--transition);
-}
-
-.pub-aside[open] {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
-}
-
-.pub-aside__summary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  cursor: pointer;
-  list-style: none; /* Safari shows its own triangle without this. */
-  border-radius: var(--radius);
-  transition: background var(--transition), color var(--transition);
-}
-
-.pub-aside__summary::-webkit-details-marker {
-  display: none;
-}
-
-.pub-aside__summary:hover {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.pub-aside__summary::after {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-left: auto;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg) translate(-2px, -2px);
-  transition: transform var(--transition);
-  opacity: 0.6;
-}
-
-.pub-aside[open] .pub-aside__summary::after {
-  transform: rotate(-135deg);
-}
-
-.pub-aside__title {
-  font-size: var(--text-lg);
-  font-weight: 650;
-}
-
-.pub-aside__count {
-  padding: 0.1rem 0.5rem;
-  border-radius: var(--radius-full);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: var(--text-xs);
-  font-weight: 700;
-}
-
-.pub-aside__body {
-  padding: 0 var(--space-5) var(--space-5);
-}
-
-.pub-aside__body .section__lead {
-  margin-bottom: var(--space-6);
-}
-
-/* --------------------------------------------------------- Resources */
-
-.resource-card {
-  gap: var(--space-3);
-}
-
-/*
- * The icon says which of the two kinds this is at a glance — a whole
- * repository, or a script you can read on the page — before the reader has
- * got as far as the title.
- */
-.resource-card__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--radius);
-  background: var(--accent-soft);
-  color: var(--accent);
-  margin: 0;
-}
-
-.resource-card__icon svg {
-  width: 1.125rem;
-  height: 1.125rem;
+  font-weight: 400;
+  color: var(--ink-muted);
 }
 
 .resource__head {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: var(--space-3);
-  align-items: flex-start;
-  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--rule);
 }
 
 .resource__language {
-  display: inline-flex;
-  padding: 0.15rem 0.6rem;
-  border-radius: var(--radius-full);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
 }
 
-/* ---------------------------------------------------------- Downloads */
+@media (max-width: 640px) {
+  .profile__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
+  .profile__portrait {
+    max-width: 12rem;
+  }
+}
+
+/* A plain action: a word with a rule around it, never a pill with an arrow. */
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  font-family: var(--font-head);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.button--small {
+  padding: 0.35rem 0.75rem;
+  font-size: var(--text-xs);
+}
+
+/* Downloads. */
 .download-list {
   list-style: none;
   padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  border-top: 1px solid var(--rule);
 }
 
-/*
- * Name and size on the left, the button on the right, and the row wraps
- * rather than squeezing the button off the edge on a phone.
- */
 .download {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  padding: var(--space-3) var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  transition: border-color var(--transition), box-shadow var(--transition);
-}
-
-.download:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
-}
-
-.download__icon {
-  display: inline-flex;
-  color: var(--text-faint);
-  flex: none;
-}
-
-.download__icon svg {
-  width: 1.125rem;
-  height: 1.125rem;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--rule);
 }
 
 .download__text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  min-width: 0;
-  flex: 1 1 12rem;
+  display: grid;
+  margin-right: auto;
 }
 
 .download__name {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  word-break: break-all;
 }
 
 .download__meta {
-  color: var(--text-muted);
+  font-family: var(--font-head);
   font-size: var(--text-xs);
-}
-
-.download__action {
-  margin-left: auto;
-  flex: none;
+  color: var(--ink-muted);
 }
 
 .download-list__total {
   margin-top: var(--space-3);
-  color: var(--text-faint);
+  font-family: var(--font-head);
   font-size: var(--text-xs);
+  color: var(--ink-muted);
 }
 
-.button--small {
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--text-xs);
-}
-
-.button--small svg {
-  width: 0.9rem;
-  height: 0.9rem;
-}
-
-/* --------------------------------------------------------- Code blocks */
-
+/* Code: set on the deep ground, the one place the page shows its depth early. */
 .code-block {
-  border: 1px solid var(--border);
+  background: var(--deep);
+  color: var(--chalk);
   border-radius: var(--radius);
-  background: var(--surface);
   overflow: hidden;
 }
 
@@ -1677,103 +988,110 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-sunken);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid rgba(169, 188, 203, 0.2);
+  font-family: var(--font-head);
+  font-size: var(--text-xs);
 }
 
 .code-block__name {
   font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  word-break: break-all;
+  color: var(--chalk);
 }
 
 .code-block__lang {
-  color: var(--text-faint);
-  font-size: var(--text-xs);
+  color: var(--chalk-muted);
+  margin-right: auto;
 }
 
 .code-block__copy {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: 0.25rem 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-  color: var(--text-muted);
-  font: inherit;
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: var(--space-1) 0;
+  color: var(--chalk);
+  font-family: var(--font-head);
   font-size: var(--text-xs);
   font-weight: 600;
   cursor: pointer;
-  flex: none;
-  transition: border-color var(--transition), color var(--transition);
+  text-decoration: underline;
+  text-decoration-color: rgba(212, 157, 67, 0.8);
+  text-underline-offset: 0.3em;
 }
 
-.code-block__copy:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.code-block__copy svg {
-  width: 0.8rem;
-  height: 0.8rem;
-}
-
-/* Two labels in one button, one shown at a time, so the width never jumps. */
-.code-block__copy-idle,
 .code-block__copy-done {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.code-block__copy-done,
-.code-block__copy[data-copied] .code-block__copy-idle {
   display: none;
 }
 
-.code-block__copy[data-copied] .code-block__copy-done {
-  display: inline-flex;
-  color: var(--accent);
+.code-block__copy[data-copied="true"] .code-block__copy-idle {
+  display: none;
 }
 
-/*
- * A long script scrolls inside its own box, in both directions. Capping the
- * height is what keeps a three-hundred-line file from burying the rest of the
- * page; the whole thing is a download away regardless.
- */
+.code-block__copy[data-copied="true"] .code-block__copy-done {
+  display: inline;
+}
+
 .code-block__body {
   margin: 0;
   padding: var(--space-4);
+  overflow-x: auto;
   max-height: 32rem;
-  overflow: auto;
   font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  font-size: 0.8125rem;
   line-height: 1.6;
-  tab-size: 2;
+  scrollbar-color: rgba(169, 188, 203, 0.4) transparent;
 }
 
-/* Inside a block, `code` is the block — it needs none of the inline chrome. */
-pre code,
 .code-block__body code {
   background: none;
-  border: 0;
   padding: 0;
   font-size: inherit;
+  color: inherit;
 }
 
-/* Fenced code written in an editor's own prose gets the same treatment. */
-.prose pre {
-  margin: var(--space-4) 0;
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  overflow-x: auto;
-  font-family: var(--font-mono);
+/* Where content would be, telling the editor which folder to fill. */
+.empty-note {
+  max-width: var(--measure);
+  padding: var(--space-5);
+  border: 1px dashed var(--rule-strong);
+  color: var(--ink-muted);
+  font-family: var(--font-head);
   font-size: var(--text-sm);
-  line-height: 1.6;
-  tab-size: 2;
+}
+
+.empty-note code {
+  display: inline-block;
+  margin-top: var(--space-2);
+}
+
+/* Printing: no rail, no masthead navigation, the page as a document. */
+@media print {
+  .rail,
+  .nav,
+  .masthead__actions,
+  .site-footer {
+    display: none;
+  }
+
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body {
+    background: #fff;
+  }
+}
+
+/*
+ * A profile or resource page opens straight under its title: the back link
+ * sits just below the page head, not a full section's distance away.
+ */
+.section:has(> .container > .profile__back) {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.profile__back {
+  padding-top: 0;
+  margin-bottom: var(--space-6);
 }

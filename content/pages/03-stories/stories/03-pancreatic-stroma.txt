@@ -1,4 +1,5 @@
 title: Breaking the stromal barrier to pancreatic cancer treatment
+scale: 1 mm · tissue
 tag: Pancreatic cancer · Tumour microenvironment
 caption: Masson's trichrome staining of mouse pancreatic tissue (whole slide scan).
 lead: By disrupting the S1PR1/STAT3 signalling loop, the multiple sclerosis drug

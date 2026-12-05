@@ -16,9 +16,8 @@ import type {
   PublicationYear,
   Site,
 } from "../content/types.ts";
-import { cvList, image, linkList, reveal } from "./components.ts";
+import { cvList, image, linkList } from "./components.ts";
 import { citedAs, excerpt, field, parseDoiList } from "../content/text.ts";
-import { icons } from "./icons.ts";
 import { hrefTo } from "./url.ts";
 
 /** Group papers by year, newest first, with undated ones last. */
@@ -91,7 +90,7 @@ export function papersFor(site: Site, member: Member): PublicationYear[] {
 
 function profileSection(section: ProfileSection, index: number): string {
   return join([
-    `<section class="profile-section"${reveal(index)}>`,
+    `<section class="profile-section">`,
     `<h2 class="profile-section__title">${esc(section.title)}</h2>`,
     section.entries.length > 0
       ? cvList(section.entries)
@@ -123,9 +122,9 @@ export function renderProfileBody(
   return join([
     '<section class="section"><div class="container container-narrow">',
 
-    `<p class="profile__back"><a href="${esc(hrefTo(depth, parent))}">${icons.chevronLeft}<span>Back to ${esc(parent.title)}</span></a></p>`,
+    `<p class="profile__back"><a href="${esc(hrefTo(depth, parent))}">Back to ${esc(parent.title)}</a></p>`,
 
-    `<div class="profile__head"${reveal()}>`,
+    `<div class="profile__head">`,
     '<div class="person__portrait profile__portrait">',
     member.photo
       ? image(member.photo, depth, {
@@ -146,7 +145,7 @@ export function renderProfileBody(
 
     facts(member),
 
-    member.html ? `<div class="prose profile__bio"${reveal()}>${member.html}</div>` : "",
+    member.html ? `<div class="prose profile__bio">${member.html}</div>` : "",
 
     // A `## Publications` block is not printed where it was written: its papers
     // are merged into the publications section below, so there is one list.
@@ -157,7 +156,7 @@ export function renderProfileBody(
 
     total > 0
       ? join([
-          `<section class="profile-section"${reveal()}>`,
+          `<section class="profile-section">`,
           `<h2 class="profile-section__title">Publications <span class="profile-section__count">${total}</span></h2>`,
           years
             .map((group) =>

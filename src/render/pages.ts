@@ -23,16 +23,14 @@ import {
   leadPersonCard,
   linkList,
   personCard,
-  reveal,
   rosterList,
   sectionBlock,
   sectionHead,
-  statTile,
+  stop,
   storyBlock,
-  storyCard,
+  storyRow,
 } from "./components.ts";
-import { excerpt } from "../content/text.ts";
-import { icons } from "./icons.ts";
+import { excerpt, field } from "../content/text.ts";
 import { hrefTo, rel } from "./url.ts";
 
 /** Find a page by kind, so the home page can borrow from the others. */
@@ -240,6 +238,95 @@ function introBlock(page: Page, depth: number): string {
 
 /* ------------------------------------------------------------------- Home */
 
+const UNIT_METRES: Record<string, number> = { km: 1e3, m: 1, cm: 1e-2, mm: 1e-3, "µm": 1e-6, um: 1e-6, nm: 1e-9, "å": 1e-10, pm: 1e-12 };
+
+/** "10 µm · cells" → metres, or null when the line is not a measure. */
+function metres(scale: string): number | null {
+  const match = /^\s*([\d.]+)\s*(km|m|cm|mm|µm|um|nm|å|pm)(?![a-zµå])/i.exec(scale.split("·")[0] ?? "");
+  if (!match) return null;
+  const unit = UNIT_METRES[match[2]!.toLowerCase()];
+  return unit === undefined ? null : Number(match[1]) * unit;
+}
+
+/**
+ * The span a list of scales covers, largest first: "10 cm → 1 nm". Empty when
+ * fewer than two distinct measures are given, so the rail shows nothing rather
+ * than a guess.
+ */
+function scaleSpan(scales: string[]): string {
+  const measured = scales
+    .map((scale) => ({ label: (scale.split("·")[0] ?? "").trim(), value: metres(scale) }))
+    .filter((item): item is { label: string; value: number } => item.value !== null);
+  if (measured.length === 0) return "";
+  const sorted = [...measured].sort((a, b) => b.value - a.value);
+  const top = sorted[0]!;
+  const bottom = sorted[sorted.length - 1]!;
+  return top.value === bottom.value ? top.label : `${top.label} → ${bottom.label}`;
+}
+
+/**
+ * The home page's opening: the research line as the page's one heading, the
+ * first `text/` section's words under it, the three ways on, and the first
+ * banner image beside it as a still figure.
+ *
+ * Only the first image in `banner/` is used. The home page used to turn every
+ * image there into a slideshow; it now holds one picture still, which is what a
+ * figure is. Its legend and scale are optional `banner-caption:` and
+ * `banner-scale:` lines in `page.txt`.
+ */
+function homeHero(site: Site, page: Page, depth: number): string {
+  const welcome = page.sections[0];
+  const picture = page.banners[0];
+  const heading = page.tagline || site.config.tagline || site.config.labName || site.config.name;
+  const caption = field(page.fields, "banner-caption", "bannercaption");
+  const scale = field(page.fields, "banner-scale", "bannerscale");
+
+  const ways = [
+    pageOf(site, "research") && { label: "Our research", page: pageOf(site, "research")! },
+    pageOf(site, "publications") && {
+      label: "Publications",
+      page: pageOf(site, "publications")!,
+    },
+    pageOf(site, "contact") && { label: "Join the lab", page: pageOf(site, "contact")! },
+  ].filter(Boolean) as { label: string; page: Page }[];
+
+  return join([
+    `<section class="hero${picture ? "" : " hero--text"}"${stop(welcome?.slug || "introduction", welcome?.title || "Introduction", field(welcome?.fields ?? {}, "scale"))}>`,
+    '<div class="hero__text">',
+    `<h1 class="hero__title">${esc(heading)}</h1>`,
+    welcome ? `<div class="prose hero__lede">${welcome.html}</div>` : "",
+    ways.length > 0
+      ? `<p class="hero__ways">${ways.map((way) => `<a href="${esc(hrefTo(depth, way.page))}">${esc(way.label)}</a>`).join("")}</p>`
+      : "",
+    "</div>",
+    picture
+      ? join([
+          '<figure class="hero__figure">',
+          image(picture, depth, {
+            alt: caption || "Microscopy image from the laboratory",
+            sizes: "(max-width: 900px) 100vw, 34rem",
+            eager: true,
+          }),
+          join([
+            "<figcaption>",
+            '<span class="hero__label">Figure 1</span>',
+            scale ? `<span class="hero__scale">${esc(scale)}</span>` : "",
+            caption ? `<span class="hero__caption">${esc(caption)}</span>` : "",
+            "</figcaption>",
+          ]),
+          "</figure>",
+        ])
+      : "",
+    "</section>",
+  ]);
+}
+
+/** A heading with a plain text link to the page that holds the rest. */
+function moreLink(depth: number, target: Page | undefined, label: string): string {
+  if (!target) return "";
+  return `<p class="more-link"><a href="${esc(hrefTo(depth, target))}">${esc(label)}</a></p>`;
+}
+
 function renderHome(site: Site, page: Page, depth: number): string {
   const teamPage = pageOf(site, "team");
   const publicationsPage = pageOf(site, "publications");
@@ -254,11 +341,10 @@ function renderHome(site: Site, page: Page, depth: number): string {
   const storiesPage = site.pages.find((page) => page.stories.length > 0);
 
   /*
-   * Every one of them, rather than the first few. The publications and people
-   * below are cut down because their pages hold dozens; research stories are
-   * written a few a year, and one silently missing from the front page is a far
-   * worse surprise than a second row of cards. A story that should not be here
-   * says `home: no` for itself.
+   * Every one of them, rather than the first few. Research stories are written
+   * a few a year, and one silently missing from the front page is a far worse
+   * surprise than a longer list. A story that should not be here says
+   * `home: no` for itself.
    */
   const stories = (storiesPage?.stories ?? []).filter((story) => story.onHome);
 
@@ -267,119 +353,75 @@ function renderHome(site: Site, page: Page, depth: number): string {
   const lead = members.find(isLead);
   const recent = publicationsPage?.publicationYears[0];
   const featured = (linksPage?.links ?? []).filter((link) => link.featured);
+  const paperTotal = (publicationsPage?.publicationYears ?? []).reduce(
+    (total, year) => total + year.items.length,
+    0,
+  );
 
-  /*
-   * The three headline counts, each with the parts that make it up.
-   *
-   * Every figure is derived from the same content the pages themselves render,
-   * so a number here cannot fall out of step with the section it summarises —
-   * add a person, and both the team page and this tile move together.
-   */
-  const alumniPage = pageOf(site, "alumni");
-  const alumni = alumniPage?.members ?? [];
-  const rosters = alumniPage?.rosters ?? [];
-  const rosterTotal = rosters.reduce((total, roster) => total + roster.entries.length, 0);
-  const papers = publicationsPage?.publicationYears ?? [];
-  const paperTotal = papers.reduce((total, year) => total + year.items.length, 0);
-
-  const tiles = [
-    members.length > 0
-      ? {
-          value: String(members.length),
-          label: "People in the lab",
-          breakdown: groupTeam(members.filter((member) => !isLead(member))).map((section) => ({
-            label: section.group.title,
-            value: section.people.length,
-          })),
-        }
-      : null,
-
-    alumni.length + rosterTotal > 0
-      ? {
-          value: String(alumni.length + rosterTotal),
-          label: "Alumni and trainees",
-          breakdown: [
-            ...groupAlumni(alumni).map((section) => ({
-              label: section.group.title,
-              value: section.people.length,
-            })),
-            ...rosters.map((roster) => ({ label: roster.title, value: roster.entries.length })),
-          ],
-        }
-      : null,
-
-    paperTotal > 0
-      ? {
-          value: String(paperTotal),
-          label: "Selected publications",
-          // The four most recent years; the rest are a click away on the page.
-          breakdown: papers
-            .slice(0, 4)
-            .map((year) => ({ label: year.year, value: year.items.length })),
-        }
-      : null,
-  ].filter((tile): tile is NonNullable<typeof tile> => tile !== null);
+  // The first section opens the hero; the rest follow it as ordinary blocks.
+  const rest = { ...page, sections: page.sections.slice(1), introHtml: "" };
 
   return join([
-    introBlock(page, depth) ||
-      `<section class="section"><div class="container">${emptyNote(
-        "Add an introduction by creating a text file in",
-        "content/pages/01-home/text/01-welcome.txt",
-      )}</div></section>`,
+    homeHero(site, page, depth),
 
-    tiles.length > 0
-      ? join([
-          '<section class="section"><div class="container"><div class="stats">',
-          tiles.map((tile, index) => statTile({ ...tile, index })).join(""),
-          "</div></div></section>",
-        ])
+    page.sections.length === 0
+      ? `<section class="section">${emptyNote(
+          "Add an introduction by creating a text file in",
+          "content/pages/01-home/text/01-welcome.txt",
+        )}</section>`
       : "",
+
+    introBlock(rest, depth),
 
     stories.length > 0 && storiesPage
       ? join([
-          '<section class="section"><div class="container">',
-          sectionHead({ eyebrow: "Research", title: "What we are working on" }),
-          '<div class="grid grid--cards">',
+          `<section class="section"${stop("stories", "What we are working on", scaleSpan(stories.map((story) => field(story.fields, "scale"))))}>`,
+          sectionHead({ title: "What we are working on" }),
+          '<ol class="story-list">',
           stories
-            .map((story, index) =>
-              storyCard(
+            .map((story) =>
+              storyRow(
                 {
                   title: story.title,
                   // Each fallback is a shorter thing the editor has already
                   // written, so a story that only got as far as a title and a
-                  // paragraph still reads properly on the card.
+                  // paragraph still reads properly in the list.
                   body: story.excerpt || story.lead || excerpt(story.text, 160),
                   href: `${hrefTo(depth, storiesPage)}#${story.slug}`,
                   figure: story.figure,
+                  tag: story.tag,
+                  scale: field(story.fields, "scale"),
                 },
                 depth,
-                index,
               ),
             )
             .join(""),
-          "</div>",
-          `<p class="button-row"><a class="button button--ghost" href="${esc(hrefTo(depth, storiesPage))}">${esc(storiesPage.title)} ${icons.arrowRight}</a></p>`,
-          "</div></section>",
+          "</ol>",
+          moreLink(depth, storiesPage, `All ${storiesPage.title.toLowerCase()}`),
+          "</section>",
         ])
       : "",
 
     lead
       ? join([
-          '<section class="section section--sunken"><div class="container">',
-          sectionHead({ eyebrow: "Principal investigator", title: lead.name }),
+          `<section class="section"${stop("principal-investigator", "Principal investigator")}>`,
+          sectionHead({ title: "Principal investigator" }),
           leadPersonCard(lead, depth),
-          "</div></section>",
+          "</section>",
         ])
       : "",
 
     recent && publicationsPage
       ? join([
-          '<section class="section"><div class="container">',
+          `<section class="section"${stop("publications", `Papers from ${recent.year}`)}>`,
           sectionHead({
-            eyebrow: "Recent work",
             title: `Publications from ${recent.year}`,
+            lead:
+              paperTotal > 0
+                ? `${paperTotal} paper${paperTotal === 1 ? "" : "s"} from the laboratory in all.`
+                : "",
           }),
-          `<ul class="pub-list"${reveal()}>`,
+          '<ul class="pub-list">',
           recent.items
             .slice(0, 4)
             .map(
@@ -388,8 +430,8 @@ function renderHome(site: Site, page: Page, depth: number): string {
             )
             .join(""),
           "</ul>",
-          `<p class="button-row"><a class="button button--ghost" href="${esc(hrefTo(depth, publicationsPage))}">All publications ${icons.arrowRight}</a></p>`,
-          "</div></section>",
+          moreLink(depth, publicationsPage, "All publications"),
+          "</section>",
         ])
       : "",
 
@@ -397,23 +439,25 @@ function renderHome(site: Site, page: Page, depth: number): string {
     // staff are listed in full on the team page rather than here.
     preview.length > 0 && teamPage
       ? join([
-          '<section class="section section--sunken"><div class="container">',
-          sectionHead({ eyebrow: "The lab", title: "Who you will work with" }),
-          '<div class="grid grid--people">',
-          preview.map((member, index) => personCard(member, depth, index)).join(""),
+          `<section class="section"${stop("people", "Who you will work with")}>`,
+          sectionHead({
+            title: "Who you will work with",
+            lead: `${members.length} people in the laboratory.`,
+          }),
+          '<div class="people">',
+          preview.map((member) => personCard(member, depth)).join(""),
           "</div>",
-          `<p class="button-row"><a class="button button--ghost" href="${esc(hrefTo(depth, teamPage))}">Full team ${icons.arrowRight}</a></p>`,
-          "</div></section>",
+          moreLink(depth, teamPage, "The full team"),
+          "</section>",
         ])
       : "",
 
     featured.length > 0
       ? join([
-          '<section class="section"><div class="container">',
-          sectionHead({ eyebrow: "Elsewhere", title: "Institute resources" }),
-          '<div class="grid grid--cards">',
-          featured.map((link, index) => linkCard(link, index)).join(""),
-          "</div></div></section>",
+          `<section class="section"${stop("elsewhere", "Institute resources")}>`,
+          sectionHead({ title: "Institute resources" }),
+          `<ul class="link-list">${featured.map((link) => linkRow(link)).join("")}</ul>`,
+          "</section>",
         ])
       : "",
   ]);
@@ -443,28 +487,23 @@ function renderTeam(page: Page, depth: number, folder: string): string {
 
     lead
       ? join([
-          '<section class="section"><div class="container">',
-          sectionHead({ eyebrow: "Principal investigator", title: lead.name }),
+          `<section class="section"${stop("principal-investigator", "Principal investigator")}>`,
+          sectionHead({ title: "Principal investigator" }),
           leadPersonCard(lead, depth),
-          "</div></section>",
+          "</section>",
         ])
       : "",
 
-    // One section per group. Alternating the sunken background keeps the
-    // divisions legible on a long page without adding rules between them.
+    // One section per group, each a stop on the rail with its head count.
     sections
-      .map((section, index) =>
+      .map((section) =>
         join([
-          `<section class="section${index % 2 === 0 ? " section--sunken" : ""}"><div class="container">`,
-          sectionHead({
-            eyebrow: index === 0 ? "Members" : "",
-            title: section.group.title,
-            lead: section.group.lead,
-          }),
-          '<div class="grid grid--people">',
-          section.people.map((member, i) => personCard(member, depth, i)).join(""),
+          `<section class="section"${stop(section.group.id, section.group.title, String(section.people.length))}>`,
+          sectionHead({ title: section.group.title, lead: section.group.lead }),
+          '<div class="people">',
+          section.people.map((member) => personCard(member, depth)).join(""),
           "</div>",
-          "</div></section>",
+          "</section>",
         ]),
       )
       .join(""),
@@ -491,14 +530,14 @@ function renderAlumni(page: Page, depth: number, folder: string): string {
     introBlock(page, depth),
 
     sections
-      .map((section, index) =>
+      .map((section) =>
         join([
-          `<section class="section${index % 2 === 0 ? "" : " section--sunken"}"><div class="container">`,
+          `<section class="section"${stop(section.group.id, section.group.title, String(section.people.length))}>`,
           sectionHead({ title: section.group.title, lead: section.group.lead }),
-          '<div class="grid grid--people">',
-          section.people.map((member, i) => alumnusCard(member, depth, i)).join(""),
+          '<div class="people">',
+          section.people.map((member) => alumnusCard(member, depth)).join(""),
           "</div>",
-          "</div></section>",
+          "</section>",
         ]),
       )
       .join(""),
@@ -508,16 +547,15 @@ function renderAlumni(page: Page, depth: number, folder: string): string {
     // above — only people passing through briefly are folded away.
     page.rosters.length > 0
       ? join([
-          '<section class="section"><div class="container">',
+          `<section class="section"${stop("trainees", "Short-term trainees")}>`,
           sectionHead({
-            eyebrow: "Also through the lab",
             title: "Short-term trainees",
-            lead: "Open the list to see names and the college each person came from.",
+            lead: "Open a list to see names and the college each person came from.",
           }),
           '<div class="roster-grid">',
           page.rosters.map((roster, index) => rosterList(roster, index)).join(""),
           "</div>",
-          "</div></section>",
+          "</section>",
         ])
       : "",
 
@@ -535,8 +573,12 @@ function renderAlumni(page: Page, depth: number, folder: string): string {
 
 /** One year of papers: the heading and the list under it. */
 function pubYearBlock(group: PublicationYear, level: 2 | 3 = 2): string {
+  const count = `${group.items.length} paper${group.items.length === 1 ? "" : "s"}`;
+  // The laboratory's own years are stops on the rail; the PI's other work sits
+  // folded away below them and is one stop as a whole.
+  const marker = level === 2 && group.year ? stop(`year-${group.year}`, count, group.year) : "";
   return join([
-    `<div class="pub-year"${reveal()}>`,
+    `<div class="pub-year"${marker}>`,
     `<h${level} class="pub-year__label">${esc(group.year)}</h${level}>`,
     '<ul class="pub-list">',
     group.items
@@ -579,23 +621,22 @@ function renderPublications(page: Page, depth: number, folder: string): string {
 
   return join([
     introBlock(page, depth),
-    '<section class="section"><div class="container">',
+    '<section class="section">',
     total > 0
       ? join([
           sectionHead({
-            eyebrow: "From the laboratory",
-            title: `${total} paper${total === 1 ? "" : "s"}`,
-            lead: page.fields.lablead || "Papers with laboratory members among the authors.",
+            title: "From the laboratory",
+            lead: `${total} paper${total === 1 ? "" : "s"}. ${page.fields.lablead || "Papers with laboratory members among the authors."}`,
           }),
           page.publicationYears.map((group) => pubYearBlock(group)).join(""),
         ])
       : emptyNote("Add the laboratory's own papers to", `${folder}/years/2026.txt`),
-    "</div></section>",
+    "</section>",
 
     piTotal > 0
       ? join([
-          '<section class="section section--sunken"><div class="container">',
-          `<details class="pub-aside"${reveal()}>`,
+          `<section class="section"${stop("other-publications", "Other work of the PI", String(piTotal))}>`,
+          `<details class="pub-aside">`,
           '<summary class="pub-aside__summary">',
           `<span class="pub-aside__title">${esc(piTitle)}</span>`,
           `<span class="pub-aside__count">${piTotal}</span>`,
@@ -605,7 +646,7 @@ function renderPublications(page: Page, depth: number, folder: string): string {
           page.piPublicationYears.map((group) => pubYearBlock(group, 3)).join(""),
           "</div>",
           "</details>",
-          "</div></section>",
+          "</section>",
         ])
       : "",
   ]);
@@ -620,7 +661,7 @@ function photoButton(item: GalleryItem, depth: number, index: number): string {
     // The lightbox shows the largest variant, not the thumbnail.
     ` data-full="${esc(rel(depth, item.photo.src))}"`,
     ` data-caption="${esc(item.caption || item.title)}"`,
-    `${reveal(index)}>`,
+    `>`,
     image(item.photo, depth, {
       alt: item.caption || item.title,
       sizes: "(max-width: 600px) 50vw, 14rem",
@@ -659,7 +700,7 @@ function albumBlock(album: Album, depth: number, index: number): string {
   const total = album.items.length;
 
   return join([
-    `<details class="album"${reveal(index)}>`,
+    `<details class="album">`,
     '<summary class="album__summary">',
     '<span class="album__stack">',
     // Painted back to front, so the cover ends up on top with no z-index race.
@@ -729,8 +770,8 @@ function renderContact(site: Site, page: Page, depth: number): string {
 
     config.address.length > 0
       ? join([
-          `<div class="contact-card"${reveal(0)}>`,
-          `<h3>${icons.pin} Address</h3>`,
+          `<div class="contact-card">`,
+          "<h2>Address</h2>",
           `<address>${config.address.map((line) => esc(line)).join("<br>")}</address>`,
           "</div>",
         ])
@@ -738,8 +779,8 @@ function renderContact(site: Site, page: Page, depth: number): string {
 
     config.emails.length > 0
       ? join([
-          `<div class="contact-card"${reveal(1)}>`,
-          `<h3>${icons.mail} Email</h3><ul>`,
+          `<div class="contact-card">`,
+          "<h2>Email</h2><ul>",
           config.emails
             .map(
               (entry) =>
@@ -752,8 +793,8 @@ function renderContact(site: Site, page: Page, depth: number): string {
 
     config.phones.length > 0
       ? join([
-          `<div class="contact-card"${reveal(2)}>`,
-          `<h3>${icons.phone} Phone</h3><ul>`,
+          `<div class="contact-card">`,
+          "<h2>Phone</h2><ul>",
           config.phones
             .map(
               (entry) =>
@@ -772,10 +813,9 @@ function renderContact(site: Site, page: Page, depth: number): string {
 
 /* ------------------------------------------------------------------ Links */
 
-function linkCard(
-  link: { title: string; url: string; description: string },
-  index = 0,
-): string {
+/** An outgoing link as one row: its title, what it is, and where it goes. */
+/** `level` follows the heading the list sits under: h2 straight under a page title, h3 under a section. */
+function linkRow(link: { title: string; url: string; description: string }, level: 2 | 3 = 3): string {
   let host = "";
   try {
     host = new URL(link.url).hostname.replace(/^www\./, "");
@@ -783,11 +823,11 @@ function linkCard(
     host = link.url;
   }
   return join([
-    `<article class="card card--link"${reveal(index)}>`,
-    `<h3 class="card__title"><a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.title)}</a></h3>`,
-    link.description ? `<p class="card__body">${esc(link.description)}</p>` : "",
-    `<p class="card__meta">${icons.external}<span>${esc(host)}</span></p>`,
-    "</article>",
+    '<li class="link-row">',
+    `<h${level} class="link-row__title"><a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.title)}</a></h${level}>`,
+    link.description ? `<p class="link-row__body">${esc(link.description)}</p>` : "",
+    `<p class="link-row__host">${esc(host)}</p>`,
+    "</li>",
   ]);
 }
 
@@ -796,7 +836,7 @@ function renderLinks(page: Page, depth: number, folder: string): string {
     introBlock(page, depth),
     '<section class="section"><div class="container">',
     page.links.length > 0
-      ? `<div class="grid grid--cards">${page.links.map((link, index) => linkCard(link, index)).join("")}</div>`
+      ? `<ul class="link-list">${page.links.map((link) => linkRow(link, 2)).join("")}</ul>`
       : emptyNote("Add a link by creating a text file in", `${folder}/links/`),
     "</div></section>",
   ]);
@@ -812,7 +852,7 @@ function renderLinks(page: Page, depth: number, folder: string): string {
  * needs, how to run it — and that is the thing this section exists to add on
  * top of a bare repository listing.
  */
-function resourceCard(item: ResourceItem, depth: number, index: number): string {
+function resourceRow(item: ResourceItem, depth: number): string {
   const files = item.downloads.length;
   let host = "";
   if (item.repo) {
@@ -829,14 +869,13 @@ function resourceCard(item: ResourceItem, depth: number, index: number): string 
   ].filter(Boolean);
 
   return join([
-    `<article class="card card--link resource-card"${reveal(index)}>`,
-    `<p class="resource-card__icon" aria-hidden="true">${item.repo && files === 0 ? icons.repo : icons.code}</p>`,
-    `<h3 class="card__title"><a href="${esc(rel(depth, item.path))}">${esc(item.title)}</a></h3>`,
-    item.summary ? `<p class="card__body">${esc(item.summary)}</p>` : "",
+    '<li class="link-row">',
+    `<h3 class="link-row__title"><a href="${esc(rel(depth, item.path))}">${esc(item.title)}</a></h3>`,
+    item.summary ? `<p class="link-row__body">${esc(item.summary)}</p>` : "",
     meta.length > 0
-      ? `<p class="card__meta"><span>${meta.map((part) => esc(part)).join(" · ")}</span></p>`
+      ? `<p class="link-row__host">${meta.map((part) => esc(part)).join(" · ")}</p>`
       : "",
-    "</article>",
+    "</li>",
   ]);
 }
 
@@ -861,19 +900,14 @@ function renderResources(page: Page, depth: number, folder: string): string {
   return join([
     introBlock(page, depth),
     page.resourceGroups
-      .map((group, index) =>
+      .map((group) =>
         join([
-          `<section class="section${index % 2 === 1 ? " section--sunken" : ""}" id="${esc(group.slug)}">`,
-          '<div class="container">',
-          sectionHead({
-            eyebrow: `${group.items.length} item${group.items.length === 1 ? "" : "s"}`,
-            title: group.title,
-            lead: group.lead,
-          }),
-          '<div class="grid grid--cards">',
-          group.items.map((item, i) => resourceCard(item, depth, i)).join(""),
-          "</div>",
-          "</div></section>",
+          `<section class="section"${stop(group.slug, group.title, String(group.items.length))}>`,
+          sectionHead({ title: group.title, lead: group.lead }),
+          '<ul class="link-list">',
+          group.items.map((item) => resourceRow(item, depth)).join(""),
+          "</ul>",
+          "</section>",
         ]),
       )
       .join(""),

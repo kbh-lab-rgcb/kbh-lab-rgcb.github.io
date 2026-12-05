@@ -26,7 +26,7 @@ in it, which GitHub shows when you open the folder.
 | --- | --- |
 | Lab name, address, phones, emails | `content/site.json` |
 | A page's words | `content/pages/<page>/text/` |
-| A page's banner (2+ images = slideshow) | `content/pages/<page>/banner/` |
+| The home page figure (first image only) | `content/pages/01-home/banner/` |
 | Lab members | `content/pages/04-team/photos/` + `text/` (same filename) |
 | Alumni | `content/pages/05-alumni/text/` |
 | Publications (the lab's own) | `content/pages/06-publications/years/2026.txt` |
@@ -67,7 +67,7 @@ src/
                text.ts parses the key:value + body format
                images.ts sharp variants + srcset, content-hash cached
   render/      layout.ts is the page shell, pages.ts one renderer per page kind
-  client/      main.ts — carousel, theme toggle, mobile nav, lightbox
+  client/      main.ts — theme toggle, mobile nav, scale rail, lightbox
   styles/      tokens.css (light + dark), base, layout, components
   build.ts     the single build entry point used by dev, build and tests
 scripts/       build.ts  dev.ts  check.ts
@@ -88,7 +88,7 @@ tests/         build.test.mjs + fixture/ covering the edge cases
   both `@media (prefers-color-scheme: dark)` (guarded so an explicit light choice
   wins) and `:root[data-theme="dark"]`. A test checks all three exist.
 - **Everything interactive is progressive enhancement.** With JavaScript off the
-  banner shows its first image, the nav works, and the gallery shows thumbnails.
+  home figure shows, the nav and the rail links work, and the gallery shows thumbnails.
 
 ### Deployment
 

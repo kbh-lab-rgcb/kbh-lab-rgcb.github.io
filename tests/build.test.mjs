@@ -134,62 +134,84 @@ test("content problems are warnings, never build failures", () => {
   assert.ok(fixtureResult.warnings.length > 0, "the fixture deliberately contains problems");
 });
 
-/* ------------------------------------------------------- Banner carousel */
+/* -------------------------------------------------- Home figure, banners */
 
-test("one banner image renders no carousel controls", () => {
+test("the home page shows its first banner image as one still figure", () => {
   const home = fixture["index.html"];
-  assert.ok(!home.includes("data-carousel-controls"), "single image must not get controls");
-  assert.ok(!home.includes("data-carousel"), "single image must not become a carousel");
-  assert.match(home, /class="banner__slide"/);
+  assert.ok(!home.includes("data-carousel"), "the home page never becomes a slideshow");
+  assert.equal((home.match(/class="hero__figure"/g) ?? []).length, 1);
 });
 
-test("two banner images render a carousel with dots and arrows", () => {
+test("interior pages carry no banner image, even with several in the folder", () => {
   const gallery = fixture["gallery/index.html"];
-  assert.match(gallery, /data-carousel/);
-  assert.match(gallery, /data-carousel-prev/);
-  assert.match(gallery, /data-carousel-next/);
-  assert.equal((gallery.match(/data-dot/g) ?? []).length, 2);
+  assert.ok(!gallery.includes("data-carousel"), "no slideshow anywhere");
+  assert.ok(!gallery.includes("hero__figure"), "only the home page has a figure up top");
+  assert.match(gallery, /<header class="page-head"><h1>/);
 });
 
 /*
- * Counted against the content rather than against a number written here.
- *
- * The lab is told it can drop photos into `content/pages/01-home/banner/` and
- * that nothing in `content/` can break the build — so a test that pins the real
- * site to exactly three banners contradicts the promise the site is built on,
- * and goes red the first time somebody adds a fourth. The invariant worth
- * holding is that the home banner is a carousel with one dot per image.
+ * Counted against the content rather than against a number written here: the
+ * lab may keep several images in the home banner folder, and only the first
+ * is shown. Adding a fourth must change nothing on the page.
  */
-test("the real home page is a carousel with one dot per banner image", () => {
+test("the real home page shows exactly one figure, the first banner image", () => {
   const home = realResult.site.pages.find((page) => page.kind === "home");
   assert.ok(home, "the home page should exist");
-  assert.ok(home.banners.length > 1, "the home banner folder should hold a slideshow");
+  assert.ok(home.banners.length > 0, "the home banner folder should hold an image");
 
-  assert.match(real["index.html"], /data-carousel/);
-  assert.equal((real["index.html"].match(/data-dot/g) ?? []).length, home.banners.length);
+  const html = real["index.html"];
+  assert.equal((html.match(/class="hero__figure"/g) ?? []).length, 1);
+  const first = home.banners[0].src.split("/").pop();
+  const figure = html.slice(html.indexOf('class="hero__figure"'));
+  assert.ok(figure.slice(0, figure.indexOf("</figure>")).includes(first), "the first image is the one shown");
 });
 
-test("the home page leads with the lab name and spells out the programme", () => {
+test("the masthead names the lab and spells out the programme", () => {
   const home = real["index.html"];
   const { labName, name, shortName } = realResult.site.config;
   assert.ok(labName, "site.json should carry the lab's own name");
 
-  assert.match(home, new RegExp(`<h1>${labName}</h1>`));
-  assert.match(home, new RegExp(`class="banner__eyebrow">${name}</p>`));
+  assert.match(home, new RegExp(`<span class="brand__name">${labName}</span>`));
+  assert.match(home, new RegExp(`<span class="brand__sub">${name} · `));
   assert.match(home, new RegExp(`<title>${labName} · ${name}</title>`));
   // The acronym is not what greets a first-time visitor.
-  assert.ok(!home.includes(`class="banner__eyebrow">${shortName}</p>`));
+  assert.ok(!home.includes(`<span class="brand__name">${shortName}</span>`));
 
-  // Every other page keeps the short name above its own title.
-  assert.match(real["research/index.html"], new RegExp(`class="banner__eyebrow">${shortName}</p>`));
+  // The home page's one heading is the research line, not the lab's name again.
+  assert.match(home, /<h1 class="hero__title">/);
+  assert.equal((home.match(/<h1[ >]/g) ?? []).length, 1);
 });
 
-test("without a lab name the home page leads with the site name, as before", () => {
+test("without a lab name the masthead falls back to the short or full site name", () => {
   // The fixture's site.json has no `labName`, so it exercises the fallback.
-  assert.equal(fixtureResult.site.config.labName, "");
+  const { config } = fixtureResult.site;
+  assert.equal(config.labName, "");
   const home = fixture["index.html"];
-  assert.match(home, new RegExp(`<h1>${fixtureResult.site.config.name}</h1>`));
-  assert.match(home, new RegExp(`<title>${fixtureResult.site.config.name}</title>`));
+  assert.match(home, new RegExp(`<span class="brand__name">${config.shortName || config.name}</span>`));
+  assert.match(home, new RegExp(`<title>${config.name}</title>`));
+});
+
+/* ------------------------------------------------------------ Scale rail */
+
+test("a page with several sections gets a rail listing them in order, with their scales", () => {
+  const html = real["stories/index.html"];
+  const stories = realResult.site.pages.find((page) => page.stories.length > 0).stories;
+  assert.match(html, /<nav class="rail" data-rail aria-label="On this page">/);
+  const names = [...html.matchAll(/<span class="rail__name">([^<]*)<\/span>/g)].map((m) => m[1]);
+  assert.ok(names.length >= stories.length);
+  for (const story of stories.filter((item) => item.fields.scale)) {
+    assert.match(html, new RegExp(`data-scale="${story.fields.scale}"`));
+  }
+  // Every rail link points at an element that exists on the page.
+  for (const [, id] of html.matchAll(/<li class="rail__stop"[^>]*><a href="#([^"]+)"/g)) {
+    assert.ok(html.includes(` id="${id}"`), `rail link #${id} has no target`);
+  }
+});
+
+test("a page with fewer than two sections has no rail", () => {
+  const html = fixture["gallery/index.html"];
+  assert.ok(!html.includes("data-rail"));
+  assert.match(html, /class="stage stage--single"/);
 });
 
 /* -------------------------------------------- Only-if-added: profiles */
@@ -444,15 +466,15 @@ test("the PI's other papers are listed apart from the lab's own and not counted 
   assert.ok(lab > 0, "the lab should have papers of its own");
   assert.ok(pi > 0, "the PI should have papers outside the lab's own list");
 
-  // The home page's headline figure is the lab's own work, not the total.
-  assert.match(real["index.html"], new RegExp(`>${lab}</p><p class="stat__label">Selected publications`));
-  assert.ok(!real["index.html"].includes(`>${lab + pi}</p><p class="stat__label">Selected publications`));
+  // The home page's count is the lab's own work, not the total.
+  assert.match(real["index.html"], new RegExp(`>${lab} papers? from the laboratory in all\.<`));
+  assert.ok(!real["index.html"].includes(`>${lab + pi} papers from the laboratory`));
 
   // Both lists are on the publications page; only one of them is counted in
   // the heading above it.
   const html = real["publications/index.html"];
   assert.equal((html.match(/<li class="pub">/g) ?? []).length, lab + pi);
-  assert.match(html, new RegExp(`<h2>${lab} papers?</h2>`));
+  assert.match(html, new RegExp(`class="section__lead">${lab} papers?\. `));
   assert.match(html, new RegExp(`class="pub-aside__count">${pi}<`));
 });
 
@@ -660,7 +682,7 @@ test("adding a story to the research page puts it on the home page too", () => {
 
 test("the stylesheet defines light and dark in all three required places", async () => {
   const css = await readFile(join(realOut, "styles.css"), "utf8");
-  assert.match(css, /:root\s*\{[^}]*--bg:/, "light tokens on bare :root");
+  assert.match(css, /:root\s*\{[^}]*--ground:/, "light tokens on bare :root");
   assert.match(
     css,
     /@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme="light"\]\)/,

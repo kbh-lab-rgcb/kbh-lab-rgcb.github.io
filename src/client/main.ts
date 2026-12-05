@@ -1,8 +1,8 @@
 /**
  * Everything interactive on the site. Bundled by esbuild into one small file.
  *
- * All of it is progressive enhancement: the banner shows its first image, the
- * nav links work, and the gallery shows its thumbnails with this script absent.
+ * All of it is progressive enhancement: the nav links work, the rail links
+ * work, and the gallery shows its thumbnails with this script absent.
  */
 
 const THEME_KEY = "crp7-theme";
@@ -25,7 +25,6 @@ function setupTheme(): void {
   const announce = () => {
     const next = current() === "dark" ? "light" : "dark";
     button.setAttribute("aria-label", `Switch to ${next} theme`);
-    button.setAttribute("title", `Switch to ${next} theme`);
   };
 
   button.addEventListener("click", () => {
@@ -57,7 +56,7 @@ function setupNav(): void {
   const setOpen = (open: boolean) => {
     nav.dataset.open = String(open);
     toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    toggle.textContent = open ? "Close" : "Menu";
   };
 
   toggle.addEventListener("click", () => setOpen(nav.dataset.open !== "true"));
@@ -85,127 +84,6 @@ function setupNav(): void {
   });
 
   setOpen(false);
-}
-
-/* --------------------------------------------------------------- Carousel */
-
-/**
- * How long each image is held, taken from the `--carousel-hold` token.
- *
- * The dot progress bar is a CSS animation of the same duration. Reading the
- * token here rather than hard-coding 6000 is what stops the bar and the advance
- * drifting apart the moment somebody retunes the timing in tokens.css.
- */
-function carouselHold(): number {
-  const raw = getComputedStyle(document.documentElement)
-    .getPropertyValue("--carousel-hold")
-    .trim();
-  const value = parseFloat(raw);
-  if (!Number.isFinite(value) || value <= 0) return 6000;
-  return raw.endsWith("ms") ? value : value * 1000;
-}
-
-function setupCarousel(): void {
-  const media = document.querySelector<HTMLElement>("[data-carousel]");
-  if (!media) return;
-
-  const slides = [...media.querySelectorAll<HTMLElement>("[data-slide]")];
-  if (slides.length < 2) return; // One image is a banner, not a carousel.
-
-  const dots = [...document.querySelectorAll<HTMLButtonElement>("[data-dot]")];
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const hold = carouselHold();
-  let index = 0;
-  let timer: number | undefined;
-
-  const show = (next: number) => {
-    index = (next + slides.length) % slides.length;
-    slides.forEach((slide, i) => {
-      slide.dataset.active = String(i === index);
-      slide.setAttribute("aria-hidden", String(i !== index));
-    });
-    dots.forEach((dot, i) => {
-      dot.setAttribute("aria-current", String(i === index));
-    });
-  };
-
-  const root = media.closest<HTMLElement>(".banner") ?? media;
-
-  const stop = () => {
-    if (timer !== undefined) window.clearInterval(timer);
-    timer = undefined;
-    // Freezes the drift on the image and the fill on the dot along with it.
-    root.dataset.paused = "true";
-  };
-
-  const start = () => {
-    if (timer !== undefined) window.clearInterval(timer);
-    timer = undefined;
-    root.dataset.paused = "false";
-    if (reduceMotion.matches) return;
-    timer = window.setInterval(() => show(index + 1), hold);
-  };
-
-  // Hand control to `data-active` now that the script is running.
-  media.dataset.ready = "true";
-  // Lets the dots start counting down; without JS they stay plain markers.
-  root.dataset.carouselReady = "true";
-  show(0);
-  start();
-
-  root.addEventListener("mouseenter", stop);
-  root.addEventListener("mouseleave", start);
-  root.addEventListener("focusin", stop);
-  root.addEventListener("focusout", start);
-  reduceMotion.addEventListener("change", start);
-
-  document.querySelector("[data-carousel-prev]")?.addEventListener("click", () => {
-    show(index - 1);
-    start();
-  });
-  document.querySelector("[data-carousel-next]")?.addEventListener("click", () => {
-    show(index + 1);
-    start();
-  });
-  dots.forEach((dot, i) =>
-    dot.addEventListener("click", () => {
-      show(i);
-      start();
-    }),
-  );
-
-  const controls = document.querySelector<HTMLElement>("[data-carousel-controls]");
-  controls?.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowLeft") {
-      show(index - 1);
-      start();
-    }
-    if (event.key === "ArrowRight") {
-      show(index + 1);
-      start();
-    }
-  });
-
-  // Swipe, which is how most people will meet this on a phone.
-  let startX = 0;
-  root.addEventListener(
-    "touchstart",
-    (event) => {
-      startX = (event as TouchEvent).changedTouches[0]?.clientX ?? 0;
-      stop();
-    },
-    { passive: true },
-  );
-  root.addEventListener(
-    "touchend",
-    (event) => {
-      const endX = (event as TouchEvent).changedTouches[0]?.clientX ?? 0;
-      const delta = endX - startX;
-      if (Math.abs(delta) > 40) show(index + (delta < 0 ? 1 : -1));
-      start();
-    },
-    { passive: true },
-  );
 }
 
 /* --------------------------------------------------------------- Lightbox */
@@ -242,9 +120,11 @@ function setupLightbox(): void {
     <div class="lightbox__inner">
       <img alt="">
       <p class="lightbox__caption"></p>
-      <button class="lightbox__close" type="button" aria-label="Close">✕</button>
-      <button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous image">‹</button>
-      <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Next image">›</button>
+      <div class="lightbox__bar">
+        <button class="text-button lightbox__nav lightbox__nav--prev" type="button">Previous</button>
+        <button class="text-button lightbox__nav lightbox__nav--next" type="button">Next</button>
+        <button class="text-button lightbox__close" type="button">Close</button>
+      </div>
     </div>`;
   document.body.append(dialog);
 
@@ -289,66 +169,49 @@ function setupLightbox(): void {
   });
 }
 
-/* ---------------------------------------------------------- Scroll reveal */
+/* ------------------------------------------------------------- Scale rail */
 
 /**
- * Reveals `data-reveal` blocks as they are scrolled to.
+ * Marks the rail stop for the section being read.
  *
- * Only ever *adds* the visible class. The hidden state comes from CSS gated on
- * `data-motion`, which the inline head script sets and, if this file never
- * arrives, takes back again — so a failure here leaves the page fully readable
- * rather than blank.
+ * A state change and nothing more: the marker moves to another line, with no
+ * animation, so the rail reads as a contents list that knows where you are.
+ * The section counted as current is the last one whose top has passed a line a
+ * third of the way down the window, which is where the eye sits when reading.
  */
-function setupReveal(): void {
-  if (document.documentElement.dataset.motion !== "on") return;
+function setupRail(): void {
+  const rail = document.querySelector<HTMLElement>("[data-rail]");
+  if (!rail) return;
 
-  const targets = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
-  if (targets.length === 0) return;
-
-  const revealAll = () => targets.forEach((target) => target.classList.add("is-visible"));
-
-  if (!("IntersectionObserver" in window)) {
-    revealAll();
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target); // Reveal once; this is not a toggle.
-      }
-    },
-    // Fires a little before the block reaches the bottom edge, so the movement
-    // has finished by the time the reader's eye gets there.
-    { rootMargin: "0px 0px -10% 0px", threshold: 0.05 },
-  );
-
-  targets.forEach((target) => observer.observe(target));
-}
-
-/* -------------------------------------------------- Header and scroll bar */
-
-function setupScroll(): void {
-  const header = document.querySelector<HTMLElement>(".site-header");
-  if (!header) return;
-
-  const bar = document.createElement("div");
-  bar.className = "scroll-progress";
-  header.append(bar);
+  const stops = [...rail.querySelectorAll<HTMLLIElement>(".rail__stop")];
+  const targets = stops.map((stop) => {
+    const id = decodeURIComponent(stop.querySelector("a")?.getAttribute("href")?.slice(1) ?? "");
+    return document.getElementById(id);
+  });
 
   let queued = false;
+  let current = -1;
 
   const update = () => {
     queued = false;
-    const y = window.scrollY;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    header.dataset.scrolled = String(y > 8);
-    header.style.setProperty("--scroll-progress", max > 0 ? String(Math.min(y / max, 1)) : "0");
+    const line = window.innerHeight / 3;
+    let index = 0;
+    targets.forEach((target, i) => {
+      if (target && target.getBoundingClientRect().top <= line) index = i;
+    });
+    // The last stop is often too short to ever reach the line; at the bottom of
+    // the page it is the one being read.
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+      index = targets.length - 1;
+    }
+    if (index === current) return;
+    current = index;
+    stops.forEach((stop, i) => {
+      if (i === index) stop.setAttribute("aria-current", "true");
+      else stop.removeAttribute("aria-current");
+    });
   };
 
-  // Coalesced into one read per frame; scroll fires far more often than that.
   const onScroll = () => {
     if (queued) return;
     queued = true;
@@ -389,16 +252,10 @@ function setupCopy(): void {
 /* ------------------------------------------------------------------ Boot */
 
 function boot(): void {
-  // Tells the head script's failsafe that this file made it, so it leaves the
-  // reveal animations switched on.
-  document.documentElement.dataset.booted = "true";
-
   setupTheme();
   setupNav();
-  setupCarousel();
   setupLightbox();
-  setupReveal();
-  setupScroll();
+  setupRail();
   setupCopy();
 }
 

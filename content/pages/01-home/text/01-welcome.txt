@@ -1,4 +1,5 @@
 title: Inflammation, resolved
+scale: 1 m · the body
 
 Inflammation is how the body answers injury and infection. Switching that answer
 off again - *resolution* — is just as active a process, and just as tightly

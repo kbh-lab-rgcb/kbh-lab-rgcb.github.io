@@ -1,4 +1,5 @@
 title: Tissue-image analysis in a browser — and on the cover of Bio-protocol
+scale: 100 µm · tissue images
 tag: Image analysis · Open tools
 caption: Cover of Bio-protocol, Volume 16, Issue 23 (5 December 2026). The cover image was designed by the KBH Lab: multiplex immunofluorescence on one side, the segmented cells the workflow measures on the other.
 lead: We built a Google Colab notebook that segments cells and quantifies

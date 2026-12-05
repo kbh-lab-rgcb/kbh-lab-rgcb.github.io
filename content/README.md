@@ -9,7 +9,7 @@ You never need to touch any code.
 | --- | --- |
 | Change the lab name, address, phone or email | [`site.json`](site.json) |
 | Change what a page says | `pages/<page>/text/` |
-| Change a page's banner image | `pages/<page>/banner/` |
+| Change the home page figure | `pages/01-home/banner/` |
 | Add or remove a lab member | `pages/04-team/photos/` and `pages/04-team/text/` |
 | Add an alumnus | `pages/05-alumni/text/` |
 | Add a publication | `pages/06-publications/years/` |

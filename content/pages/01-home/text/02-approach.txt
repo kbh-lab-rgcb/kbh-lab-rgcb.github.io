@@ -1,4 +1,5 @@
 title: How we work
+scale: 10 cm · mouse and patient
 
 We pair genetic mouse models with primary immune cell biology, lipidomics, and
 patient-derived material, and we follow the biology wherever it leads — from

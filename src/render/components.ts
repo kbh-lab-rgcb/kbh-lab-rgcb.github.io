@@ -16,54 +16,9 @@ import type {
   Section,
   Story,
 } from "../content/types.ts";
-import { iconForLink, icons } from "./icons.ts";
+import { iconForLink } from "./icons.ts";
+import { field } from "../content/text.ts";
 import { rel } from "./url.ts";
-
-/**
- * A headline count with the parts that make it up underneath.
- *
- * A stat tile rather than a chart: these are headline numbers, and three of
- * them side by side is a KPI row, not a grouped bar chart with four bars nobody
- * needs to compare across groups.
- *
- * The value carries no colour of its own. Colour here would imply the three
- * tiles encode different *kinds* of thing, which they do not — they are all
- * plain counts — so the numbers wear ordinary text ink and the tile relies on
- * size and position instead. The breakdown figures do get `tabular-nums`,
- * because they form a column that has to line up; the headline does not, since
- * fixed-width digits look loose at display sizes.
- */
-export function statTile(options: {
-  value: string;
-  label: string;
-  breakdown?: { label: string; value: number }[];
-  index?: number;
-}): string {
-  const rows = (options.breakdown ?? []).filter((row) => row.value > 0);
-
-  return join([
-    `<article class="stat"${reveal(options.index ?? 0)}>`,
-    `<p class="stat__value">${esc(options.value)}</p>`,
-    `<p class="stat__label">${esc(options.label)}</p>`,
-    rows.length > 0
-      ? join([
-          '<dl class="stat__breakdown">',
-          rows
-            .map((row) =>
-              join([
-                '<div class="stat__row">',
-                `<dt>${esc(row.label)}</dt>`,
-                `<dd>${row.value}</dd>`,
-                "</div>",
-              ]),
-            )
-            .join(""),
-          "</dl>",
-        ])
-      : "",
-    "</article>",
-  ]);
-}
 
 /**
  * A collapsible list of names and where they came from.
@@ -75,7 +30,7 @@ export function statTile(options: {
  */
 export function rosterList(roster: Roster, index = 0): string {
   return join([
-    `<details class="roster"${reveal(index)}>`,
+    `<details class="roster">`,
     '<summary class="roster__summary">',
     `<span class="roster__title">${esc(roster.title)}</span>`,
     `<span class="roster__count">${roster.entries.length}</span>`,
@@ -99,19 +54,22 @@ export function rosterList(roster: Roster, index = 0): string {
 }
 
 /**
- * Marks a block to fade and rise into place as it is scrolled to.
+ * Marks an element as a stop on the page's scale rail.
  *
- * Emitted at build time rather than added by a script, so the element carries
- * the marker in the HTML itself and there is no moment where the block is drawn
- * and then hidden again. What the marker *does* is decided entirely in CSS —
- * see the `data-motion` gate in base.css.
+ * The rail in the left margin is the page's contents: every element carrying
+ * these attributes becomes one entry, in document order, with `label` (a scale
+ * such as `10 µm · cells`, a year, a count) set beside the title. The shell
+ * reads them back out of the rendered body, so a renderer only has to say what
+ * its sections are and the rail can never list a section the page lacks.
  *
- * `index` staggers a row of siblings. The delay is capped so the last card in a
- * long grid is not still waiting after the reader has looked away.
+ * Attribute order is fixed (`id`, `data-stop`, `data-scale`) because
+ * `railStops` in layout.ts matches it.
  */
-export function reveal(index = 0): string {
-  const delay = Math.min(Math.max(index, 0), 5) * 70;
-  return delay > 0 ? ` data-reveal style="--reveal-delay:${delay}ms"` : " data-reveal";
+export function stop(id: string, title: string, label = ""): string {
+  return join([
+    ` id="${esc(id)}" data-stop="${esc(title)}"`,
+    label ? ` data-scale="${esc(label)}"` : "",
+  ]);
 }
 
 /** An `<img>` with srcset, intrinsic size and lazy loading. */
@@ -165,16 +123,17 @@ export function linkList(links: ProfileLink[], className = "profile-links"): str
   return `<ul class="${esc(className)}">${items}</ul>`;
 }
 
-export function sectionHead(options: {
-  eyebrow?: string;
-  title: string;
-  lead?: string;
-  level?: 1 | 2;
-}): string {
+/**
+ * A section's heading and the line under it.
+ *
+ * There is deliberately no label above the heading: a heading says what the
+ * section is on its own, and anything a label would add (a count, a year)
+ * belongs in the lead line or the rail beside it.
+ */
+export function sectionHead(options: { title: string; lead?: string; level?: 1 | 2 }): string {
   const tag = options.level === 1 ? "h1" : "h2";
   return join([
-    `<div class="section__head"${reveal()}>`,
-    options.eyebrow ? `<p class="section__eyebrow">${esc(options.eyebrow)}</p>` : "",
+    `<div class="section__head">`,
     `<${tag}>${esc(options.title)}</${tag}>`,
     options.lead ? `<p class="section__lead">${esc(options.lead)}</p>` : "",
     "</div>",
@@ -186,17 +145,20 @@ export function sectionHead(options: {
  * one has been paired.
  *
  * Everything optional here draws nothing at all when it is absent — a section
- * with no kicker emits no empty kicker element — which is what lets one
+ * with no scale or tag emits no empty meta line — which is what lets one
  * function serve both a two-line text section and a full research story.
  *
- * The kicker, callout and citations sit *inside* the text column rather than
+ * The meta line, callout and citations sit *inside* the text column rather than
  * beside it. They are grid children otherwise, and a two-column block would put
  * the "why it matters" line where the picture should be.
  */
 function prosePanel(
   parts: {
     id: string;
-    eyebrow?: string;
+    /** Subject line under the heading, from a story's `tag:`. */
+    tag?: string;
+    /** Biological scale, from `scale:`; labels the block's stop on the rail. */
+    scale?: string;
     title: string;
     lead?: string;
     entries?: ProfileEntry[];
@@ -222,8 +184,15 @@ function prosePanel(
    */
   const text = join([
     '<div class="prose">',
-    parts.eyebrow ? `<p class="section__eyebrow">${esc(parts.eyebrow)}</p>` : "",
-    showTitle ? `<h3>${esc(parts.title)}</h3>` : "",
+    showTitle ? `<h2 class="block-title">${esc(parts.title)}</h2>` : "",
+    showTitle && (parts.scale || parts.tag)
+      ? join([
+          '<p class="block-meta">',
+          parts.scale ? `<span class="block-meta__scale">${esc(parts.scale)}</span>` : "",
+          parts.tag ? `<span>${esc(parts.tag)}</span>` : "",
+          "</p>",
+        ])
+      : "",
     parts.lead ? `<p class="section__lead">${esc(parts.lead)}</p>` : "",
     cvList(parts.entries ?? []),
     parts.html,
@@ -267,7 +236,7 @@ function prosePanel(
    * space where the story should have carried on reading.
    */
   return join([
-    `<div class="${classes}" id="${esc(parts.id)}"${reveal()}>`,
+    `<div class="${classes}"${stop(parts.id, parts.title, parts.scale)}>`,
     parts.figure
       ? join([
           '<figure class="figure">',
@@ -314,6 +283,7 @@ export function sectionBlock(section: Section, depth: number, showTitle = true):
   return prosePanel(
     {
       id: section.slug,
+      scale: field(section.fields, "scale"),
       title: section.title,
       entries: section.entries,
       html: section.html,
@@ -336,7 +306,8 @@ export function storyBlock(story: Story, depth: number): string {
   return prosePanel(
     {
       id: story.slug,
-      eyebrow: story.tag,
+      tag: story.tag,
+      scale: field(story.fields, "scale"),
       title: story.title,
       lead: story.lead,
       html: story.html,
@@ -351,44 +322,45 @@ export function storyBlock(story: Story, depth: number): string {
 }
 
 /**
- * A story on the home page: headline, the short version, and a way in.
+ * A story on the home page, as one row of a list: its figure small at the
+ * left, the headline, the scale and subject line, and the short version.
  *
- * Wears `card--link` so it inherits the lift-on-hover and the whole-card click
- * target the institute links already use; only the meta line differs, because
- * this one goes to a place on this site rather than out to another.
+ * A row rather than a card: the stories are read down a column like a table of
+ * contents, and the figure is a thumbnail of the real figure, not a backdrop.
  */
-export function storyCard(
-  options: { title: string; body: string; href: string; figure: Img | null },
+export function storyRow(
+  options: {
+    title: string;
+    body: string;
+    href: string;
+    figure: Img | null;
+    tag: string;
+    scale: string;
+  },
   depth: number,
-  index = 0,
 ): string {
   return join([
-    `<article class="${cls("card", "card--link", options.figure && "card--onImage")}"${reveal(index)}>`,
-
-    /*
-     * The story's own figure, behind the words, under a scrim — the same
-     * treatment as the banner, and for the same reason: the picture is there to
-     * be recognised, not read, and the text on top has to stay legible whatever
-     * the image turns out to look like. A story with no figure keeps the plain
-     * card, so a missing picture costs nothing.
-     *
-     * Hidden from screen readers: it repeats the headline sitting on top of it.
-     */
+    `<li class="${cls("story-row", !options.figure && "story-row--plain")}">`,
     options.figure
       ? join([
-          '<div class="card__media" aria-hidden="true">',
-          image(options.figure, depth, {
-            alt: "",
-            sizes: "(max-width: 600px) 100vw, 20rem",
-          }),
-          '</div><div class="card__scrim" aria-hidden="true"></div>',
+          '<div class="story-row__figure" aria-hidden="true">',
+          image(options.figure, depth, { alt: "", sizes: "(max-width: 700px) 30vw, 10rem" }),
+          "</div>",
         ])
       : "",
-
-    `<h3 class="card__title"><a href="${esc(options.href)}">${esc(options.title)}</a></h3>`,
-    options.body ? `<p class="card__body">${esc(options.body)}</p>` : "",
-    `<p class="card__meta">${icons.arrowRight}<span>Read the story</span></p>`,
-    "</article>",
+    '<div class="story-row__text">',
+    `<h3 class="story-row__title"><a href="${esc(options.href)}">${esc(options.title)}</a></h3>`,
+    options.scale || options.tag
+      ? join([
+          '<p class="block-meta">',
+          options.scale ? `<span class="block-meta__scale">${esc(options.scale)}</span>` : "",
+          options.tag ? `<span>${esc(options.tag)}</span>` : "",
+          "</p>",
+        ])
+      : "",
+    options.body ? `<p class="story-row__body">${esc(options.body)}</p>` : "",
+    "</div>",
+    "</li>",
   ]);
 }
 
@@ -414,37 +386,34 @@ function portrait(member: Member, depth: number, sizes: string): string {
 }
 
 /** The person's name, linked to their own page when they have one. */
-function personName(member: Member, depth: number): string {
+function personName(member: Member, depth: number, level: 2 | 3 = 3): string {
+  const tag = `h${level}`;
   return member.profilePath
-    ? `<h3 class="person__name"><a href="${esc(rel(depth, member.profilePath))}">${esc(member.name)}</a></h3>`
-    : `<h3 class="person__name">${esc(member.name)}</h3>`;
+    ? `<${tag} class="person__name"><a href="${esc(rel(depth, member.profilePath))}">${esc(member.name)}</a></${tag}>`
+    : `<${tag} class="person__name">${esc(member.name)}</${tag}>`;
 }
 
-/** The "read the full profile" line at the foot of a card that has a page. */
+/** The "full profile" line at the foot of an entry that has a page. */
 function profileLink(member: Member, depth: number): string {
   if (!member.profilePath) return "";
-  return join([
-    `<p class="person__more"><a href="${esc(rel(depth, member.profilePath))}">`,
-    `<span>Full profile</span>${icons.arrowRight}`,
-    "</a></p>",
-  ]);
+  return `<p class="person__more"><a href="${esc(rel(depth, member.profilePath))}">Full profile</a></p>`;
 }
 
-export function personCard(member: Member, depth: number, index = 0): string {
+export function personCard(member: Member, depth: number): string {
   return join([
-    `<article class="person"${reveal(index)}>`,
-    portrait(member, depth, "(max-width: 640px) 50vw, 15rem"),
-    "<div>",
+    `<article class="person">`,
+    portrait(member, depth, "(max-width: 640px) 40vw, 11rem"),
+    '<div class="person__text">',
     personName(member, depth),
     `<p class="person__role">${esc(member.role)}</p>`,
     member.focus ? `<p class="person__focus">${esc(member.focus)}</p>` : "",
-    "</div>",
     member.html ? `<div class="person__bio prose">${member.html}</div>` : "",
     member.email
-      ? `<p class="person__focus"><a href="mailto:${esc(member.email)}">${esc(member.email)}</a></p>`
+      ? `<p class="person__email"><a href="mailto:${esc(member.email)}">${esc(member.email)}</a></p>`
       : "",
     linkList(member.links),
     profileLink(member, depth),
+    "</div>",
     "</article>",
   ]);
 }
@@ -452,17 +421,15 @@ export function personCard(member: Member, depth: number, index = 0): string {
 /** The larger treatment used for the principal investigator. */
 export function leadPersonCard(member: Member, depth: number): string {
   return join([
-    `<article class="person person--lead"${reveal()}>`,
+    `<article class="person person--lead">`,
     portrait(member, depth, "(max-width: 640px) 60vw, 15rem"),
-    '<div class="person">',
-    "<div>",
+    '<div class="person__text">',
     personName(member, depth),
     `<p class="person__role">${esc(member.role)}</p>`,
     member.focus ? `<p class="person__focus">${esc(member.focus)}</p>` : "",
-    "</div>",
     member.html ? `<div class="prose">${member.html}</div>` : "",
     member.email
-      ? `<p class="person__focus"><a href="mailto:${esc(member.email)}">${esc(member.email)}</a></p>`
+      ? `<p class="person__email"><a href="mailto:${esc(member.email)}">${esc(member.email)}</a></p>`
       : "",
     linkList(member.links),
     profileLink(member, depth),
@@ -472,23 +439,23 @@ export function leadPersonCard(member: Member, depth: number): string {
 }
 
 /** An alumnus: thesis and current position rather than a biography. */
-export function alumnusCard(member: Member, depth: number, index = 0): string {
+export function alumnusCard(member: Member, depth: number): string {
   return join([
-    `<article class="person"${reveal(index)}>`,
-    portrait(member, depth, "(max-width: 640px) 50vw, 15rem"),
-    "<div>",
+    `<article class="person">`,
+    portrait(member, depth, "(max-width: 640px) 40vw, 11rem"),
+    '<div class="person__text">',
     personName(member, depth),
     `<p class="person__role">${esc(join([member.role, member.year && `· ${member.year}`], " "))}</p>`,
-    "</div>",
     member.thesis
-      ? `<p class="person__focus"><span class="contact-card__label">Thesis</span>${esc(member.thesis)}</p>`
+      ? `<p class="person__focus"><span class="person__label">Thesis</span>${esc(member.thesis)}</p>`
       : "",
     member.now
-      ? `<p class="person__focus"><span class="contact-card__label">Now</span>${esc(member.now)}</p>`
+      ? `<p class="person__focus"><span class="person__label">Now</span>${esc(member.now)}</p>`
       : "",
     member.html ? `<div class="person__bio prose">${member.html}</div>` : "",
     linkList(member.links),
     profileLink(member, depth),
+    "</div>",
     "</article>",
   ]);
 }

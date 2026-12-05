@@ -1,4 +1,5 @@
 title: Overview
+scale: 1 nm · S1P and ceramide
 caption: The programme's research themes, and the agencies supporting them.
 
 Our central theme is the **cellular dynamics of resolving inflammation, with

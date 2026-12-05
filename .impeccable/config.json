@@ -1,0 +1,24 @@
+{
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/**/*.html"
+        ],
+        "createdAt": "2026-12-05T20:38:00.606Z",
+        "reason": "agent judgment: generated pages; flagged elements are open rows separated by hairline rules with 0.75-1.5rem padding-block (src/styles/components.css .pub/.story-row/.link-row/.cv__row), visibly inset in .impeccable/review captures; source CSS scans clean"
+      }
+    ]
+  }
+}

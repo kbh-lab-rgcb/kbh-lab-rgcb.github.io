@@ -1,112 +1,93 @@
 /**
- * The page shell every page is rendered into: head, header, banner, footer.
+ * The page shell every page is rendered into: head, header, rail, footer.
  */
 
 import { attr, esc, join } from "../html.ts";
 import type { Img, Page, Site } from "../content/types.ts";
-import { icons } from "./icons.ts";
-import { image } from "./components.ts";
 import { hrefTo, rel } from "./url.ts";
 
 /**
- * Applies the saved theme, and switches the scroll-reveal animations on, before
- * first paint.
+ * Applies the saved theme before first paint.
  *
- * Inlined in `<head>` on purpose. Loaded as an external file this would run
- * after the first paint: the reader would see a flash of the wrong theme, and
- * the blocks that are supposed to fade in would appear and then blink out.
- *
- * `data-motion` is what makes those blocks start hidden, so it is only set when
- * JavaScript is actually running and the reader has not asked for reduced
- * motion. The timeout is the failsafe for the remaining case — main.js being
- * blocked, or failing to load — where nothing would ever reveal them again. It
- * removes the attribute unless main.js has reported in, and the page settles
- * back to being plain and readable.
+ * Inlined in `<head>` on purpose: loaded as an external file this would run
+ * after the first paint, and the reader would see a flash of the wrong theme.
  */
 const THEME_BOOT =
   `(function(){var r=document.documentElement;` +
   `try{var t=localStorage.getItem('crp7-theme');if(t==='light'||t==='dark'){r.setAttribute('data-theme',t);}}catch(e){}` +
-  `try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){r.setAttribute('data-motion','on');` +
-  `setTimeout(function(){if(r.getAttribute('data-booted')!=='true'){r.removeAttribute('data-motion');}},2500);}}catch(e){}` +
   `})();`;
 
-function banner(page: Page, depth: number, site: Site): string {
-  const { config } = site;
-  const images = page.banners;
-  const isHome = page.kind === "home";
+type Stop = { id: string; title: string; label: string };
 
-  /*
-   * The home page leads with the lab's own name and carries the programme it
-   * belongs to in the line above, written out in full: an acronym over the
-   * front door tells a first-time visitor nothing, and the two names answer
-   * different questions — who this is, and where they sit.
-   *
-   * With no `labName` in site.json this is exactly what it was before: the site
-   * name as the heading, the short name above it.
-   */
-  const heading = isHome ? config.labName || config.name : page.title;
-  const eyebrow = isHome && config.labName ? config.name : config.shortName || config.name;
-  const lead = isHome ? config.tagline : page.tagline;
+/**
+ * The page's stops, read back out of its rendered body.
+ *
+ * Renderers mark each section with `stop()` from components.ts; this collects
+ * them in document order. The values are already escaped, because they were
+ * escaped when they were written into the attributes.
+ */
+function railStops(body: string): Stop[] {
+  const pattern = /\sid="([^"]*)" data-stop="([^"]*)"(?: data-scale="([^"]*)")?/g;
+  return [...body.matchAll(pattern)].map((match) => ({
+    id: match[1] ?? "",
+    title: match[2] ?? "",
+    label: match[3] ?? "",
+  }));
+}
 
-  const modifier = images.length > 0 ? "banner--image" : "banner--empty";
-  const tall = isHome ? " banner--tall" : "";
-
-  const slides = images
-    .map(
-      (picture, index) =>
-        `<div class="banner__slide" data-slide${attr("data-active", index === 0 ? "true" : "")}>` +
-        image(picture, depth, {
-          alt: "",
-          sizes: "100vw",
-          eager: index === 0,
-        }) +
-        "</div>",
-    )
-    .join("");
-
-  // Controls exist only for a real carousel. One image is just a banner.
-  const controls =
-    images.length > 1
-      ? join([
-          '<div class="banner__controls" data-carousel-controls role="group" aria-label="Banner images">',
-          `<button class="banner__arrow" type="button" data-carousel-prev aria-label="Previous image">${icons.chevronLeft}</button>`,
-          '<div class="banner__dots">',
-          images
-            .map(
-              (_, index) =>
-                `<button class="banner__dot" type="button" data-dot aria-label="Image ${index + 1}"${attr("aria-current", index === 0 ? "true" : "false")}></button>`,
-            )
-            .join(""),
-          "</div>",
-          `<button class="banner__arrow" type="button" data-carousel-next aria-label="Next image">${icons.chevronRight}</button>`,
-          "</div>",
-        ])
-      : "";
-
+/**
+ * The scale rail: the page's contents, down the left margin.
+ *
+ * Each entry is a stop, with its scale (or year, or count) set in the mono
+ * column beside it, so a reader sees at a glance both what the page holds and
+ * where on the way from patient to molecule each part of it sits. The current
+ * stop is marked by `main.js` as the page scrolls; without the script the first
+ * one stays marked and every link still works.
+ *
+ * Fewer than two stops is not a contents list, so the page gets no rail at all.
+ */
+function rail(stops: Stop[]): string {
+  if (stops.length < 2) return "";
   return join([
-    `<section class="banner ${modifier}${tall}">`,
-    images.length > 0
-      ? `<div class="banner__media"${images.length > 1 ? " data-carousel" : ""}>${slides}</div><div class="banner__scrim"></div>`
-      : '<div class="banner__media"></div>',
-    '<div class="container banner__inner">',
-    `<p class="banner__eyebrow">${esc(eyebrow)}</p>`,
-    `<h1>${esc(heading)}</h1>`,
-    lead ? `<p class="banner__lead">${esc(lead)}</p>` : "",
-    isHome
-      ? join([
-          '<div class="button-row">',
-          `<a class="button${images.length ? " button--onImage" : ""}" href="${esc(rel(depth, "research/"))}">Our research ${icons.arrowRight}</a>`,
-          `<a class="button button--ghost${images.length ? " button--onImage" : ""}" href="${esc(rel(depth, "team/"))}">Meet the team</a>`,
-          "</div>",
-        ])
-      : "",
-    "</div>",
-    controls,
-    "</section>",
+    '<nav class="rail" data-rail aria-label="On this page">',
+    '<p class="rail__title">On this page</p>',
+    '<ol class="rail__list">',
+    stops
+      .map((stop, index) =>
+        join([
+          `<li class="rail__stop"${index === 0 ? ' aria-current="true"' : ""}>`,
+          `<a href="#${stop.id}">`,
+          // Only the measure goes in the narrow column: "10 µm · cells" → "10 µm".
+          `<span class="rail__scale">${stop.label.split("·")[0]!.trim()}</span>`,
+          `<span class="rail__name">${stop.title}</span>`,
+          "</a>",
+          "</li>",
+        ]),
+      )
+      .join(""),
+    "</ol>",
+    "</nav>",
+  ]);
+}
+
+/**
+ * The title block of every page but home, which opens with its own hero.
+ *
+ * Interior pages carry no banner image any more: the one still picture on the
+ * site is the home page's figure, and an interior page opens on its own words.
+ */
+function pageHead(page: Page): string {
+  if (page.kind === "home") return "";
+  return join([
+    '<header class="page-head">',
+    `<h1>${esc(page.title)}</h1>`,
+    page.tagline ? `<p class="page-head__lead">${esc(page.tagline)}</p>` : "",
+    "</header>",
   ]);
 }
 
 function header(site: Site, current: Page, depth: number): string {
+  const { config } = site;
   const links = site.pages
     .map((page) => {
       const active = page.slug === current.slug;
@@ -114,21 +95,24 @@ function header(site: Site, current: Page, depth: number): string {
     })
     .join("");
 
+  const name = config.labName || config.shortName || config.name;
+  const sub = join(
+    [config.labName ? config.name : "", config.institute].filter(Boolean),
+    " · ",
+  );
+
   return join([
-    '<header class="site-header">',
-    '<div class="container site-header__inner">',
+    '<header class="masthead">',
+    '<div class="masthead__inner">',
     `<a class="brand" href="${esc(rel(depth, ""))}">`,
-    `<span class="brand__mark" aria-hidden="true">${esc(site.config.shortName.slice(0, 4) || "LAB")}</span>`,
-    '<span class="brand__text">',
-    `<span class="brand__name">${esc(site.config.shortName || site.config.name)}</span>`,
-    site.config.institute ? `<span class="brand__sub">${esc(site.config.institute)}</span>` : "",
-    "</span>",
+    `<span class="brand__name">${esc(name)}</span>`,
+    sub ? `<span class="brand__sub">${esc(sub)}</span>` : "",
     "</a>",
     `<nav class="nav" data-nav aria-label="Main">${links}</nav>`,
-    '<div class="header__actions">',
-    `<button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">` +
-      `<span class="theme-toggle__sun">${icons.sun}</span><span class="theme-toggle__moon">${icons.moon}</span></button>`,
-    `<button class="icon-button nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Open menu">${icons.menu}</button>`,
+    '<div class="masthead__actions">',
+    '<button class="text-button" type="button" data-theme-toggle>' +
+      '<span class="theme-toggle__to-dark">Dark</span><span class="theme-toggle__to-light">Light</span></button>',
+    '<button class="text-button nav-toggle" type="button" data-nav-toggle aria-expanded="false">Menu</button>',
     "</div>",
     "</div>",
     "</header>",
@@ -141,11 +125,11 @@ function footer(site: Site, depth: number): string {
 
   return join([
     '<footer class="site-footer">',
-    '<div class="container">',
+    '<div class="site-footer__inner">',
     '<div class="site-footer__grid">',
 
     "<div>",
-    `<h2>${esc(config.shortName || "Lab")}</h2>`,
+    `<h2>${esc(config.labName || config.shortName || "Lab")}</h2>`,
     config.address.length
       ? `<address>${config.address.map((line) => esc(line)).join("<br>")}</address>`
       : "",
@@ -159,20 +143,20 @@ function footer(site: Site, depth: number): string {
 
     config.emails.length || config.phones.length
       ? join([
-          "<div><h2>Contact</h2><ul>",
+          '<div><h2>Contact</h2><dl class="site-footer__contact">',
           config.emails
             .map(
               (entry) =>
-                `<li><span class="contact-card__label">${esc(entry.label)}</span><a href="mailto:${esc(entry.value)}">${esc(entry.value)}</a></li>`,
+                `<div><dt>${esc(entry.label)}</dt><dd><a href="mailto:${esc(entry.value)}">${esc(entry.value)}</a></dd></div>`,
             )
             .join(""),
           config.phones
             .map(
               (entry) =>
-                `<li><span class="contact-card__label">${esc(entry.label)}</span><a href="tel:${esc(entry.value.replace(/[^\d+]/g, ""))}">${esc(entry.value)}</a></li>`,
+                `<div><dt>${esc(entry.label)}</dt><dd><a href="tel:${esc(entry.value.replace(/[^\d+]/g, ""))}">${esc(entry.value)}</a></dd></div>`,
             )
             .join(""),
-          "</ul></div>",
+          "</dl></div>",
         ])
       : "",
 
@@ -228,6 +212,7 @@ export function renderDocument(options: {
   const { site, page, depth, body, description } = options;
   const pageUrl = absolute(site, page.outDir ? `${page.outDir}/` : "");
   const shareUrl = shareImage(site, page);
+  const stops = railStops(body);
   // The home page's tab and search result carry both names, for the same
   // reason the banner does: one is searched for, the other is recognised.
   const title =
@@ -251,8 +236,8 @@ export function renderDocument(options: {
     pageUrl ? `<link rel="canonical" href="${esc(pageUrl)}">` : "",
     shareUrl ? `<meta property="og:image" content="${esc(shareUrl)}">` : "",
     shareUrl ? '<meta name="twitter:card" content="summary_large_image">' : "",
-    '<meta name="theme-color" content="#0e7490" media="(prefers-color-scheme: light)">',
-    '<meta name="theme-color" content="#0d1520" media="(prefers-color-scheme: dark)">',
+    '<meta name="theme-color" content="#f3f6f7" media="(prefers-color-scheme: light)">',
+    '<meta name="theme-color" content="#0f2233" media="(prefers-color-scheme: dark)">',
     `<link rel="icon" href="${esc(rel(depth, "favicon.svg"))}" type="image/svg+xml">`,
     `<link rel="stylesheet" href="${esc(rel(depth, "styles.css"))}">`,
     `<script>${THEME_BOOT}</script>`,
@@ -260,8 +245,10 @@ export function renderDocument(options: {
     "<body>",
     '<a class="skip-link" href="#main">Skip to content</a>',
     header(site, page, depth),
-    banner(page, depth, site),
-    `<main id="main">${body}</main>`,
+    `<div class="${stops.length >= 2 ? "stage" : "stage stage--single"}">`,
+    rail(stops),
+    `<main id="main" class="stage__main">${pageHead(page)}${body}</main>`,
+    "</div>",
     footer(site, depth),
     `<script src="${esc(rel(depth, "main.js"))}" defer></script>`,
     "</body>",

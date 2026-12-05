@@ -1,4 +1,5 @@
 title: Turning immune-cold colorectal tumours hot by targeting acid ceramidase
+scale: 1 nm · enzyme
 tag: Cancer metabolism · Immunotherapy
 caption: Overview of the research
 lead: Blocking acid ceramidase reshaped tumour-cell metabolism, triggered

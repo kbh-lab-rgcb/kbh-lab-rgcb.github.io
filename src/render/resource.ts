@@ -11,10 +11,9 @@
 
 import { esc, join } from "../html.ts";
 import type { Download, Page, ProfileSection, ResourceGroup, ResourceItem } from "../content/types.ts";
-import { cvList, linkList, reveal } from "./components.ts";
+import { cvList, linkList } from "./components.ts";
 import { formatBytes } from "../content/files.ts";
 import { excerpt } from "../content/text.ts";
-import { icons } from "./icons.ts";
 import { hrefTo, rel } from "./url.ts";
 
 /**
@@ -69,13 +68,12 @@ function languageOf(file: Download): string {
 function downloadRow(file: Download, depth: number): string {
   return join([
     '<li class="download">',
-    `<span class="download__icon" aria-hidden="true">${icons.document}</span>`,
     '<span class="download__text">',
     `<span class="download__name">${esc(file.name)}</span>`,
     `<span class="download__meta">${esc(languageOf(file))} · ${esc(formatBytes(file.bytes))}</span>`,
     "</span>",
     `<a class="button button--small download__action" href="${esc(rel(depth, file.src))}" download>`,
-    `${icons.download}<span>Download</span></a>`,
+    "Download</a>",
     "</li>",
   ]);
 }
@@ -86,7 +84,7 @@ function downloadList(item: ResourceItem, depth: number): string {
   const total = item.downloads.reduce((sum, file) => sum + file.bytes, 0);
 
   return join([
-    `<section class="profile-section"${reveal()}>`,
+    `<section class="profile-section">`,
     '<h2 class="profile-section__title">Files',
     `<span class="profile-section__count">${item.downloads.length}</span></h2>`,
     `<ul class="download-list">${item.downloads.map((file) => downloadRow(file, depth)).join("")}</ul>`,
@@ -109,14 +107,14 @@ function previewList(item: ResourceItem): string {
   return join(
     previewable.map((file, index) =>
       join([
-        `<section class="profile-section"${reveal(index)}>`,
+        `<section class="profile-section">`,
         '<div class="code-block">',
         '<div class="code-block__head">',
         `<span class="code-block__name">${esc(file.name)}</span>`,
         `<span class="code-block__lang">${esc(languageOf(file))}</span>`,
         `<button class="code-block__copy" type="button" data-copy aria-label="Copy ${esc(file.name)}">`,
-        `<span class="code-block__copy-idle">${icons.copy}<span>Copy</span></span>`,
-        `<span class="code-block__copy-done">${icons.check}<span>Copied</span></span>`,
+        `<span class="code-block__copy-idle">Copy</span>`,
+        `<span class="code-block__copy-done">Copied</span>`,
         "</button>",
         "</div>",
         `<pre class="code-block__body"><code>${esc(file.preview.trimEnd())}</code></pre>`,
@@ -129,7 +127,7 @@ function previewList(item: ResourceItem): string {
 
 function itemSection(section: ProfileSection, index: number): string {
   return join([
-    `<section class="profile-section"${reveal(index)}>`,
+    `<section class="profile-section">`,
     `<h2 class="profile-section__title">${esc(section.title)}</h2>`,
     section.entries.length > 0
       ? cvList(section.entries)
@@ -147,23 +145,23 @@ export function renderResourceBody(
   return join([
     '<section class="section"><div class="container container-narrow">',
 
-    `<p class="profile__back"><a href="${esc(hrefTo(depth, parent))}#${esc(group.slug)}">${icons.chevronLeft}<span>Back to ${esc(group.title)}</span></a></p>`,
+    `<p class="profile__back"><a href="${esc(hrefTo(depth, parent))}#${esc(group.slug)}">Back to ${esc(group.title)}</a></p>`,
 
-    `<div class="resource__head"${reveal()}>`,
+    `<div class="resource__head">`,
     item.summary ? `<p class="profile__focus">${esc(item.summary)}</p>` : "",
     item.language ? `<p class="resource__language">${esc(item.language)}</p>` : "",
     item.repo
       ? join([
           '<p class="button-row">',
           `<a class="button" href="${esc(item.repo.url)}" target="_blank" rel="noopener noreferrer">`,
-          `${icons.repo}<span>${esc(item.repo.label)}</span></a>`,
+          `${esc(item.repo.label)}</a>`,
           "</p>",
         ])
       : "",
     linkList(item.links),
     "</div>",
 
-    item.html ? `<div class="prose profile__bio"${reveal()}>${item.html}</div>` : "",
+    item.html ? `<div class="prose profile__bio">${item.html}</div>` : "",
 
     item.sections.map((section, index) => itemSection(section, index)).join(""),
 

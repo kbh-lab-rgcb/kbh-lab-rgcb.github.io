@@ -12,54 +12,25 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-height) + var(--space-4));
+  scroll-padding-top: var(--space-5);
+  scrollbar-color: var(--rule-strong) transparent;
 }
-
-/* ------------------------------------------------ Moving between pages */
 
 /*
- * Cross-document view transitions: clicking a nav link crossfades to the next
- * page instead of blanking and repainting. Browsers without the feature (and
- * Firefox today) navigate exactly as they did before — this is decoration, and
- * nothing on the site depends on it.
- *
- * Kept deliberately quick. The old page leaves in a third of the time the new
- * one takes to arrive, so the site feels responsive rather than sluggish.
+ * The page deepens as it goes down: the surface at the top, a little cooler by
+ * the end of the content, and the footer below it at depth. The gradient runs
+ * over the whole document, so a long page descends further than a short one.
  */
-@view-transition {
-  navigation: auto;
-}
-
-@keyframes page-leave {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes page-arrive {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
-
-::view-transition-old(root) {
-  animation: page-leave 110ms var(--ease-in) both;
-}
-
-::view-transition-new(root) {
-  animation: page-arrive 320ms var(--ease-out) both;
-}
-
 body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
+  background: linear-gradient(180deg, var(--ground) 0, var(--ground) 30rem, var(--ground-deep) 100%);
+  background-color: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-body);
   font-size: var(--text-base);
   line-height: var(--leading-normal);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -74,14 +45,7 @@ video {
   max-width: 100%;
 }
 
-/*
- * Every inline icon is emitted with a viewBox and no width or height, so it has
- * no intrinsic size of its own. Dropped into a flex row it stretches to fill
- * the space instead — which is how a small arrow ends up rendering hundreds of
- * pixels tall and pushing its card open. Giving all of them a default tied to
- * the surrounding text size fixes it once; the components that want a specific
- * size still override this, because they come later in the cascade.
- */
+/* Inline icons have no intrinsic size; tie them to the text around them. */
 svg[aria-hidden="true"] {
   width: 1em;
   height: 1em;
@@ -100,67 +64,77 @@ h1,
 h2,
 h3,
 h4 {
+  font-family: var(--font-head);
   line-height: var(--leading-tight);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   text-wrap: balance;
+  color: var(--ink);
 }
 
 h1 {
   font-size: var(--text-4xl);
+  letter-spacing: -0.025em;
 }
 h2 {
   font-size: var(--text-3xl);
+  letter-spacing: -0.02em;
 }
 h3 {
   font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: var(--leading-snug);
 }
 h4 {
   font-size: var(--text-lg);
+  font-weight: 600;
 }
 
 p {
   text-wrap: pretty;
 }
 
+/*
+ * Links are ink with the lamp under them. Hover darkens the line to the ink
+ * colour; nothing moves, lifts or slides.
+ */
 a {
-  color: var(--accent);
-  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
-  text-underline-offset: 0.18em;
-  transition: color var(--transition), text-decoration-color var(--transition);
+  color: var(--ink);
+  text-decoration-line: underline;
+  text-decoration-color: var(--lamp);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
 }
 
 a:hover {
-  color: var(--accent-strong);
   text-decoration-color: currentColor;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
+  outline: 2px solid var(--lamp);
+  outline-offset: 3px;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  background: var(--lamp-soft);
+  color: inherit;
 }
 
 hr {
   border: 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--rule);
   margin: var(--space-6) 0;
 }
 
 code {
   font-family: var(--font-mono);
-  font-size: 0.9em;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  font-size: 0.86em;
+  background: var(--plate);
+  border-radius: var(--radius);
   padding: 0.1em 0.35em;
 }
 
-/* Wide content must scroll inside itself; the page body never scrolls sideways. */
+/* Wide content scrolls inside itself; the page body never scrolls sideways. */
 .table-wrap {
   overflow-x: auto;
 }
@@ -168,23 +142,41 @@ code {
 table {
   border-collapse: collapse;
   width: 100%;
+  font-variant-numeric: tabular-nums;
 }
 
 th,
 td {
   text-align: left;
-  padding: var(--space-3);
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
 }
 
-/* Prose blocks rendered from markdown. */
+th {
+  font-family: var(--font-head);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  border-bottom-color: var(--rule-strong);
+}
+
+/* Prose rendered from markdown: a calm reading column at a real measure. */
+.prose {
+  max-width: var(--measure);
+}
+
 .prose > * + * {
   margin-top: var(--space-4);
 }
 
 .prose h2,
 .prose h3 {
-  margin-top: var(--space-6);
+  margin-top: var(--space-7);
+}
+
+.prose > h2:first-child,
+.prose > h3:first-child {
+  margin-top: 0;
 }
 
 .prose ul,
@@ -194,15 +186,18 @@ td {
   gap: var(--space-2);
 }
 
+.prose li::marker {
+  color: var(--ink-faint);
+}
+
 .prose blockquote {
-  border-left: 3px solid var(--accent);
+  border-left: 2px solid var(--rail);
   padding-left: var(--space-4);
-  color: var(--text-muted);
-  font-style: italic;
+  color: var(--ink-muted);
 }
 
 .prose strong {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .visually-hidden {
@@ -222,87 +217,13 @@ td {
   left: var(--space-2);
   z-index: 100;
   padding: var(--space-2) var(--space-4);
-  background: var(--accent);
-  color: var(--accent-contrast);
-  border-radius: var(--radius);
+  background: var(--deep);
+  color: var(--chalk);
+  font-family: var(--font-head);
   font-weight: 600;
   transform: translateY(-200%);
-  transition: transform var(--transition);
 }
 
 .skip-link:focus {
-  transform: translateY(0);
-  color: var(--accent-contrast);
-}
-
-/* -------------------------------------------------------- Scroll reveal */
-
-/*
- * Blocks marked `data-reveal` by the renderers rise into place as they are
- * scrolled to.
- *
- * The hidden state is gated on `data-motion="on"`, which the inline head script
- * sets only when JavaScript is actually running and the reader has not asked
- * for reduced motion. So with JS off, or blocked, or still loading, every one of
- * these elements is simply visible — content is never hidden by a script that
- * might not arrive. The same script clears the flag if `main.js` fails to boot,
- * which is the belt to that braces.
- */
-/*
- * `translate` rather than `transform` on purpose. Several of these blocks are
- * cards that also lift on hover, and this selector is more specific than a bare
- * `.card:hover` — written as a transform it would win the cascade and kill the
- * hover outright. The independent property composes with transform instead of
- * replacing it, so both effects survive.
- */
-:root[data-motion="on"] [data-reveal] {
-  opacity: 0;
-  translate: 0 14px;
-  transition:
-    opacity 600ms var(--ease-out),
-    translate 600ms var(--ease-out);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-:root[data-motion="on"] [data-reveal].is-visible {
-  opacity: 1;
-  translate: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  /*
-   * View transition pseudo-elements live outside the document tree, so the
-   * universal selector above does not reach them. They need saying twice.
-   */
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-
-  /* Nothing should be waiting on an observer that will never animate it. */
-  :root[data-motion="on"] [data-reveal] {
-    opacity: 1;
-    translate: none;
-  }
-}
-
-/* Paper has no scroll position, so nothing may be waiting to be revealed. */
-@media print {
-  :root[data-motion="on"] [data-reveal] {
-    opacity: 1;
-    translate: none;
-  }
+  transform: none;
 }

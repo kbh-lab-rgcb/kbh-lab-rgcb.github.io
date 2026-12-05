@@ -285,8 +285,18 @@ Longer notes are in `content/pages/10-resources/README.md`.
 
 ### Change a page's banner
 
-Put an image in that page's `banner/` folder. One image gives a still banner;
-**two or more turn into a slideshow automatically.**
+The home page shows the **first** image in `content/pages/01-home/banner/` as a
+still figure beside its opening text. Interior pages show no banner; an image in
+their `banner/` folder is only used as the picture when a link to the page is
+shared.
+
+### Set where a section sits on the scale
+
+Each text section and research story can carry an optional `scale:` line, for
+example `scale: 10 µm · cells`. It is shown under the heading and in the rail
+down the left margin that lists the page's sections, so a reader sees where on
+the way from patient to molecule each part of the work sits. Leave it out and
+the section simply has no scale.
 
 ### Move a page in the menu
 
