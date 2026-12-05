@@ -1,0 +1,45 @@
+title: Tissue-image analysis in a browser — and on the cover of Bio-protocol
+tag: Image analysis · Open tools
+caption: Cover of Bio-protocol, Volume 16, Issue 23 (5 December 2026). The cover image was designed by the KBH Lab: multiplex immunofluorescence on one side, the segmented cells the workflow measures on the other.
+lead: We built a Google Colab notebook that segments cells and quantifies
+  multiplex immunofluorescence and chromogenic immunohistochemistry without
+  installing software or editing code, and validated it against published
+  single-cell data, pathologist HER2 grades and Human Protein Atlas scores.
+why: Quantitative image analysis usually needs specialised software, a local
+  installation or scripting skills. A validated, point-and-click workflow that
+  runs in a browser lowers that barrier while keeping every step and threshold
+  open to inspection.
+excerpt: Our browser-based Colab workflow for segmenting and quantifying
+  multiplex immunofluorescence and DAB immunohistochemistry is published in
+  Bio-protocol — with a cover image designed by the lab.
+papers: 10.21769/BioProtoc.5890
+
+Much of what we learn about inflammation and cancer comes from stained tissue:
+which cells carry a marker, how strongly, and where. Turning those images into
+numbers normally means specialised software, local installation, scripting
+experience or a great deal of manual work. We wanted a route that any member of
+a laboratory could follow from a web browser.
+
+The result is an interactive Google Colab notebook with two branches. The
+fluorescence branch reads OIR, CZI, LIF, ND2, TIFF, PNG and JPEG files,
+including multichannel images and z-stacks, segments nuclei with pretrained
+Cellpose or micro-SAM models, and measures per-cell intensity and morphology.
+Marker-positive, double-positive and triple-positive populations are classified
+with user-selected thresholds and exported as CSV, XLSX or FCS 3.1 files for
+downstream software. The chromogenic branch separates haematoxylin and DAB by
+colour deconvolution and reports H-scores in nuclear, perinuclear-ring or
+whole-cell compartments — or, for diffuse and extracellular targets, the
+fraction of tissue area in each intensity category. Thresholds can be anchored
+to a matched negative-control section.
+
+Ease of use is only worthwhile if the numbers hold up, so we tested the
+workflow against independent references. Re-segmenting a public 44-channel
+t-CyCIF tonsil image allowed direct comparison with its published single-cell
+measurements across 26 marker channels. For chromogenic staining, the workflow
+reproduced pathologist-assigned HER2 grades in roughly seven of ten patches in a
+balanced set of 4,000, and agreed with Human Protein Atlas intensity annotations
+across 1,709 tumour cores, 22 antibodies and 20 cancer types — with agreement
+holding when thresholds were fitted on one set of cores and tested on another.
+
+The protocol was published in Bio-protocol and chosen for the cover of Volume
+16, Issue 23. **The cover image was designed by our lab.**
