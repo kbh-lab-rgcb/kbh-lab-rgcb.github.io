@@ -336,11 +336,13 @@ export function storyRow(
     figure: Img | null;
     tag: string;
     scale: string;
+    /** Marks the row as a stop on the rail, under this id. */
+    id?: string;
   },
   depth: number,
 ): string {
   return join([
-    `<li class="${cls("story-row", !options.figure && "story-row--plain")}">`,
+    `<li class="${cls("story-row", !options.figure && "story-row--plain")}"${options.id ? stop(options.id, options.title, options.scale) : ""}>`,
     options.figure
       ? join([
           '<div class="story-row__figure" aria-hidden="true">',

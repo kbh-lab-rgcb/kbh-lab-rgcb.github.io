@@ -220,7 +220,13 @@ function sectionsBlock(page: Page, depth: number): string {
     })),
   ].sort((a, b) => a.order - b.order || a.tie - b.tie);
 
-  return blocks.map((block) => block.render()).join("");
+  // Stories descend by scale within the places their numbers give them, so a
+  // section numbered between two stories still sits between them.
+  const descent = byScale(page.stories, (story) => field(story.fields, "scale"));
+  let next = 0;
+  return blocks
+    .map((block) => (block.tie === 1 ? storyBlock(descent[next++]!, depth) : block.render()))
+    .join("");
 }
 
 /**
@@ -249,19 +255,20 @@ function metres(scale: string): number | null {
 }
 
 /**
- * The span a list of scales covers, largest first: "10 cm → 1 nm". Empty when
- * fewer than two distinct measures are given, so the rail shows nothing rather
- * than a guess.
+ * A descent: items with a `scale:` line ordered from the largest scale to the
+ * smallest, so a list reads from patient to molecule. Items with the same
+ * scale, and items with none (which go last), keep their filename order.
  */
-function scaleSpan(scales: string[]): string {
-  const measured = scales
-    .map((scale) => ({ label: (scale.split("·")[0] ?? "").trim(), value: metres(scale) }))
-    .filter((item): item is { label: string; value: number } => item.value !== null);
-  if (measured.length === 0) return "";
-  const sorted = [...measured].sort((a, b) => b.value - a.value);
-  const top = sorted[0]!;
-  const bottom = sorted[sorted.length - 1]!;
-  return top.value === bottom.value ? top.label : `${top.label} → ${bottom.label}`;
+function byScale<T>(items: T[], scaleOf: (item: T) => string): T[] {
+  return items
+    .map((item, index) => ({ item, index, value: metres(scaleOf(item)) }))
+    .sort((a, b) => {
+      if (a.value === null || b.value === null) {
+        return a.value === b.value ? a.index - b.index : a.value === null ? 1 : -1;
+      }
+      return b.value - a.value || a.index - b.index;
+    })
+    .map((entry) => entry.item);
 }
 
 /**
@@ -346,7 +353,10 @@ function renderHome(site: Site, page: Page, depth: number): string {
    * surprise than a longer list. A story that should not be here says
    * `home: no` for itself.
    */
-  const stories = (storiesPage?.stories ?? []).filter((story) => story.onHome);
+  const stories = byScale(
+    (storiesPage?.stories ?? []).filter((story) => story.onHome),
+    (story) => field(story.fields, "scale"),
+  );
 
   const members = teamPage?.members ?? [];
   const preview = homePeople(members).slice(0, 8);
@@ -375,7 +385,8 @@ function renderHome(site: Site, page: Page, depth: number): string {
 
     stories.length > 0 && storiesPage
       ? join([
-          `<section class="section"${stop("stories", "What we are working on", scaleSpan(stories.map((story) => field(story.fields, "scale"))))}>`,
+          // Each story is its own stop, so the rail descends through them.
+          '<section class="section">',
           sectionHead({ title: "What we are working on" }),
           '<ol class="story-list">',
           stories
@@ -391,6 +402,7 @@ function renderHome(site: Site, page: Page, depth: number): string {
                   figure: story.figure,
                   tag: story.tag,
                   scale: field(story.fields, "scale"),
+                  id: `story-${story.slug}`,
                 },
                 depth,
               ),

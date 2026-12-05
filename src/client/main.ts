@@ -7,6 +7,8 @@
 
 const THEME_KEY = "crp7-theme";
 
+const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /* ------------------------------------------------------------------ Theme */
 
 function setupTheme(): void {
@@ -27,15 +29,36 @@ function setupTheme(): void {
     button.setAttribute("aria-label", `Switch to ${next} theme`);
   };
 
+  // Colour transitions are held off while the theme changes, so text and
+  // ground switch in the same frame: the crossfade alone carries the change,
+  // and without it nothing is caught half-way, dark text on a dark ground.
+  const apply = (next: "light" | "dark") => {
+    root.setAttribute("data-theme-switching", "");
+    root.setAttribute("data-theme", next);
+    announce();
+  };
+  const settle = () =>
+    requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute("data-theme-switching")));
+
   button.addEventListener("click", () => {
     const next = current() === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", next);
+    // The page crossfades to its other depth rather than snapping; browsers
+    // without view transitions, and readers who ask for less motion, get the
+    // plain switch.
+    const doc = document as Document & {
+      startViewTransition?: (update: () => void) => { finished: Promise<void> };
+    };
+    if (doc.startViewTransition && !reducedMotion()) {
+      doc.startViewTransition(() => apply(next)).finished.finally(settle);
+    } else {
+      apply(next);
+      settle();
+    }
     try {
       localStorage.setItem(THEME_KEY, next);
     } catch {
       /* Private browsing blocks storage; the choice just will not persist. */
     }
-    announce();
   });
 
   // Follow the system while the reader has not made an explicit choice.
@@ -137,6 +160,9 @@ function setupLightbox(): void {
   const show = (next: number) => {
     index = (next + shots.length) % shots.length;
     const shot = shots[index]!;
+    if (dialog.open && !reducedMotion()) {
+      image.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
+    }
     image.src = shot.src;
     image.alt = shot.caption;
     caption.textContent = shot.caption;
@@ -172,16 +198,18 @@ function setupLightbox(): void {
 /* ------------------------------------------------------------- Scale rail */
 
 /**
- * Marks the rail stop for the section being read.
+ * Moves the lamp down the rail to the section being read.
  *
- * A state change and nothing more: the marker moves to another line, with no
- * animation, so the rail reads as a contents list that knows where you are.
- * The section counted as current is the last one whose top has passed a line a
- * third of the way down the window, which is where the eye sits when reading.
+ * The rail is a gauge and the lamp is its pointer: it travels along the scale
+ * line to the current stop, so scrolling from a mouse study to an enzyme reads
+ * as a descent. The section counted as current is the last one whose top has
+ * passed a line a third of the way down the window, where the eye sits when
+ * reading. With reduced motion the lamp moves without travelling.
  */
 function setupRail(): void {
   const rail = document.querySelector<HTMLElement>("[data-rail]");
-  if (!rail) return;
+  const marker = rail?.querySelector<HTMLElement>(".rail__marker");
+  if (!rail || !marker) return;
 
   const stops = [...rail.querySelectorAll<HTMLLIElement>(".rail__stop")];
   const targets = stops.map((stop) => {
@@ -191,6 +219,15 @@ function setupRail(): void {
 
   let queued = false;
   let current = -1;
+
+  /** The marker's offset for a stop: centred on the first line of its name. */
+  const place = (index: number) => {
+    const link = stops[index]?.querySelector("a");
+    if (!link) return;
+    const size = parseFloat(getComputedStyle(link).fontSize);
+    const top = link.getBoundingClientRect().top - rail.getBoundingClientRect().top + rail.scrollTop;
+    rail.style.setProperty("--marker-y", `${top + size * 0.675 - marker.offsetHeight / 2}px`);
+  };
 
   const update = () => {
     queued = false;
@@ -210,6 +247,9 @@ function setupRail(): void {
       if (i === index) stop.setAttribute("aria-current", "true");
       else stop.removeAttribute("aria-current");
     });
+    place(index);
+    // Keep the lamp in view when the rail is taller than the window.
+    stops[index]?.scrollIntoView({ block: "nearest" });
   };
 
   const onScroll = () => {
@@ -218,9 +258,18 @@ function setupRail(): void {
     requestAnimationFrame(update);
   };
 
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll, { passive: true });
   update();
+  // Placed before the transition is switched on, so the page does not open
+  // with the lamp sliding down from the top.
+  requestAnimationFrame(() => rail.classList.add("rail--live"));
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", () => {
+    place(current);
+    onScroll();
+  }, { passive: true });
+  // Web fonts change line heights once they land; re-seat the lamp.
+  document.fonts?.ready.then(() => place(current));
 }
 
 /* ------------------------------------------------------- Copy a code block */

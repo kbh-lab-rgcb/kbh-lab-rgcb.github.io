@@ -103,7 +103,8 @@ test("every internal link resolves to a file that was actually generated", async
     const hrefs = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map((match) => match[1]);
     for (const href of hrefs) {
       if (/^(https?:|mailto:|tel:|#|data:)/.test(href)) continue;
-      const target = resolve(pageDir, href.split("#")[0]);
+      // A version query ("favicon.svg?v=2") names the same file.
+      const target = resolve(pageDir, href.split("#")[0].split("?")[0]);
       const candidate = href.endsWith("/") ? join(target, "index.html") : target;
       const info = existsSync(candidate) ? await stat(candidate) : null;
       const ok = info?.isFile() || existsSync(join(candidate, "index.html"));
@@ -196,16 +197,26 @@ test("without a lab name the masthead falls back to the short or full site name"
 test("a page with several sections gets a rail listing them in order, with their scales", () => {
   const html = real["stories/index.html"];
   const stories = realResult.site.pages.find((page) => page.stories.length > 0).stories;
-  assert.match(html, /<nav class="rail" data-rail aria-label="On this page">/);
+  assert.match(html, /<nav class="rail" data-rail aria-label="On this page" style="--stops: \d+">/);
   const names = [...html.matchAll(/<span class="rail__name">([^<]*)<\/span>/g)].map((m) => m[1]);
   assert.ok(names.length >= stories.length);
   for (const story of stories.filter((item) => item.fields.scale)) {
     assert.match(html, new RegExp(`data-scale="${story.fields.scale}"`));
   }
   // Every rail link points at an element that exists on the page.
-  for (const [, id] of html.matchAll(/<li class="rail__stop"[^>]*><a href="#([^"]+)"/g)) {
+  for (const [, id] of html.matchAll(/<li class="rail__stop[^"]*"[^>]*><a href="#([^"]+)"/g)) {
     assert.ok(html.includes(` id="${id}"`), `rail link #${id} has no target`);
   }
+});
+
+test("stories descend by scale, largest first, and stories without a scale keep their place at the end", () => {
+  const html = real["stories/index.html"];
+  const metres = { m: 1, cm: 1e-2, mm: 1e-3, "µm": 1e-6, nm: 1e-9 };
+  const values = [...html.matchAll(/<span class="rail__scale">([\d.]+) (m|cm|mm|µm|nm)<\/span>/g)].map(
+    ([, n, unit]) => Number(n) * metres[unit],
+  );
+  assert.ok(values.length >= 2, "the stories page should carry measured stops");
+  for (let i = 1; i < values.length; i++) assert.ok(values[i] <= values[i - 1], "the rail should descend");
 });
 
 test("a page with fewer than two sections has no rail", () => {

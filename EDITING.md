@@ -293,10 +293,18 @@ shared.
 ### Set where a section sits on the scale
 
 Each text section and research story can carry an optional `scale:` line, for
-example `scale: 10 µm · cells`. It is shown under the heading and in the rail
-down the left margin that lists the page's sections, so a reader sees where on
-the way from patient to molecule each part of the work sits. Leave it out and
-the section simply has no scale.
+example `scale: 10 µm · cells`. It is shown under the heading and on the scale
+rail down the left margin, so a reader sees where on the way from patient to
+molecule each part of the work sits: the rail shows the measure (`10 µm`) and
+names the stop by the words after the dot (`Cells`). Leave it out and the
+section simply has no scale, and the rail uses its title instead.
+
+Research stories with a `scale:` line are listed from the largest scale to the
+smallest, on the home page and on the Research stories page, so the list reads
+as a descent from patient to molecule. Stories at the same scale, and stories
+without one (which come last), keep the order their `01-`, `02-` numbers give
+them. Write the measure as a number and a unit: `m`, `cm`, `mm`, `µm` (or
+`um`) or `nm`.
 
 ### Move a page in the menu
 

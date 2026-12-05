@@ -1,88 +1,395 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T00:00:00.000Z",
+  "generatedAt": "2026-12-06T12:00:00.000Z",
   "title": "Design System: KBH Lab",
   "extensions": {
     "colorMeta": {
-      "lamp": { "role": "primary", "displayName": "Lamp Amber", "canonical": "#c98b2b", "darkValue": "#d49d43", "tonalRamp": ["#3d2806", "#5e3e0c", "#855510", "#a96f1d", "#c98b2b", "#dba757", "#e9c58d", "#f6e5c8"] },
-      "lamp-ink": { "role": "primary", "displayName": "Lamp Ink", "canonical": "#855510", "darkValue": "#e3b15d" },
-      "lamp-soft": { "role": "primary", "displayName": "Lamp Soft (selection)", "canonical": "rgba(201, 139, 43, 0.28)", "darkValue": "rgba(212, 157, 67, 0.3)" },
-      "ink": { "role": "neutral", "displayName": "Deep Ink", "canonical": "#13202c", "darkValue": "#e6edf2", "tonalRamp": ["#0a121a", "#13202c", "#2b3b48", "#4c5c68", "#5f6f7b", "#8fa3b3", "#c3d0d9", "#eef3f6"] },
-      "ink-muted": { "role": "neutral", "displayName": "Slate Muted", "canonical": "#4c5c68", "darkValue": "#a9b9c6" },
-      "ink-faint": { "role": "neutral", "displayName": "Slate Faint", "canonical": "#5f6f7b", "darkValue": "#93a5b4" },
-      "ground": { "role": "neutral", "displayName": "Surface Paper", "canonical": "#f3f6f7", "darkValue": "#0f2233" },
-      "ground-deep": { "role": "neutral", "displayName": "Shallow Water", "canonical": "#dde6eb", "darkValue": "#08131d" },
-      "plate": { "role": "neutral", "displayName": "Specimen Plate", "canonical": "#e7edf0", "darkValue": "#142b40" },
-      "figure-plate": { "role": "neutral", "displayName": "Figure Plate", "canonical": "#e7edf0", "darkValue": "#e7edf0", "note": "Deliberately not overridden in dark: lab diagrams are drawn for paper." },
-      "rule": { "role": "neutral", "displayName": "Hairline", "canonical": "#d2dbe1", "darkValue": "#24394c" },
-      "rule-strong": { "role": "neutral", "displayName": "Strong Hairline", "canonical": "#a8b6c1", "darkValue": "#3c5469" },
-      "rail": { "role": "neutral", "displayName": "Rail Slate", "canonical": "#8fa3b3", "darkValue": "#5e7487" },
-      "deep": { "role": "neutral", "displayName": "Depth", "canonical": "#0f2233", "darkValue": "#071019", "tonalRamp": ["#040a10", "#071019", "#0f2233", "#142b40", "#24394c", "#3c5469", "#5e7487", "#8fa3b3"] },
-      "chalk": { "role": "neutral", "displayName": "Chalk", "canonical": "#eef3f6", "darkValue": "#e6edf2" },
-      "chalk-muted": { "role": "neutral", "displayName": "Chalk Muted", "canonical": "#a9bccb", "darkValue": "#93a5b4" },
-      "overlay": { "role": "neutral", "displayName": "Lightbox Overlay", "canonical": "rgba(8, 19, 29, 0.92)", "darkValue": "rgba(4, 10, 16, 0.94)" }
+      "lamp": {
+        "role": "primary",
+        "displayName": "Lamp Amber",
+        "canonical": "#c98b2b",
+        "darkValue": "#d49d43",
+        "tonalRamp": [
+          "#3d2806",
+          "#5e3e0c",
+          "#855510",
+          "#a96f1d",
+          "#c98b2b",
+          "#dba757",
+          "#e9c58d",
+          "#f6e5c8"
+        ],
+        "note": "Also accent-color on html and the favicon's lamp dot."
+      },
+      "lamp-ink": {
+        "role": "primary",
+        "displayName": "Lamp Ink",
+        "canonical": "#855510",
+        "darkValue": "#e3b15d",
+        "note": "Also caret-color on html."
+      },
+      "lamp-soft": {
+        "role": "primary",
+        "displayName": "Lamp Soft (selection)",
+        "canonical": "rgba(201, 139, 43, 0.28)",
+        "darkValue": "rgba(212, 157, 67, 0.3)"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Deep Ink",
+        "canonical": "#13202c",
+        "darkValue": "#e6edf2",
+        "tonalRamp": [
+          "#0a121a",
+          "#13202c",
+          "#2b3b48",
+          "#4c5c68",
+          "#5f6f7b",
+          "#8fa3b3",
+          "#c3d0d9",
+          "#eef3f6"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Slate Muted",
+        "canonical": "#4c5c68",
+        "darkValue": "#a9b9c6"
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Slate Faint",
+        "canonical": "#5f6f7b",
+        "darkValue": "#93a5b4"
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Surface Paper",
+        "canonical": "#f3f6f7",
+        "darkValue": "#0f2233"
+      },
+      "ground-deep": {
+        "role": "neutral",
+        "displayName": "Shallow Water",
+        "canonical": "#dde6eb",
+        "darkValue": "#08131d"
+      },
+      "plate": {
+        "role": "neutral",
+        "displayName": "Specimen Plate",
+        "canonical": "#e7edf0",
+        "darkValue": "#142b40"
+      },
+      "figure-plate": {
+        "role": "neutral",
+        "displayName": "Figure Plate",
+        "canonical": "#e7edf0",
+        "darkValue": "#e7edf0",
+        "note": "Deliberately not overridden in dark: lab diagrams are drawn for paper."
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d2dbe1",
+        "darkValue": "#24394c"
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "#a8b6c1",
+        "darkValue": "#3c5469"
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Rail Slate",
+        "canonical": "#8fa3b3",
+        "darkValue": "#5e7487"
+      },
+      "deep": {
+        "role": "neutral",
+        "displayName": "Depth",
+        "canonical": "#0f2233",
+        "darkValue": "#071019",
+        "tonalRamp": [
+          "#040a10",
+          "#071019",
+          "#0f2233",
+          "#142b40",
+          "#24394c",
+          "#3c5469",
+          "#5e7487",
+          "#8fa3b3"
+        ],
+        "note": "Also the favicon tile (#0f2233 in both themes)."
+      },
+      "chalk": {
+        "role": "neutral",
+        "displayName": "Chalk",
+        "canonical": "#eef3f6",
+        "darkValue": "#e6edf2"
+      },
+      "chalk-muted": {
+        "role": "neutral",
+        "displayName": "Chalk Muted",
+        "canonical": "#a9bccb",
+        "darkValue": "#93a5b4"
+      },
+      "overlay": {
+        "role": "neutral",
+        "displayName": "Lightbox Overlay",
+        "canonical": "rgba(8, 19, 29, 0.92)",
+        "darkValue": "rgba(4, 10, 16, 0.94)"
+      },
+      "print-white": {
+        "role": "neutral",
+        "displayName": "Print White",
+        "canonical": "#fff",
+        "note": "Print background only (@media print). Not a screen colour; not in the frontmatter palette."
+      }
     },
     "themes": {
       "light": "Base values on bare :root.",
       "dark": "Applied under @media (prefers-color-scheme: dark) on :root:not([data-theme=\"light\"]) and on :root[data-theme=\"dark\"]; the dark-* frontmatter tokens list these values. The toggle is a text button that names the theme it switches to."
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Home hero title only." },
-      "headline": { "displayName": "Headline", "purpose": "Interior page H1, max 22ch." },
-      "section-title": { "displayName": "Section title", "purpose": "Section H2." },
-      "block-title": { "displayName": "Block title", "purpose": "Prose block titles, disclosure titles, profile section titles, lead person name." },
-      "title": { "displayName": "Title", "purpose": "H3, story titles; year labels in mono at this size." },
-      "body": { "displayName": "Body", "purpose": "Literata reading text at a 68ch measure." },
-      "lede": { "displayName": "Lede", "purpose": "Hero paragraph and page leads." },
-      "label": { "displayName": "Label", "purpose": "Nav, captions, metadata, roles, rail names (Public Sans 0.75-0.875rem)." },
-      "scale-value": { "displayName": "Scale value", "purpose": "JetBrains Mono for scale values, years, counts, hosts and file names only." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home hero title only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Interior page H1, max 22ch."
+      },
+      "section-title": {
+        "displayName": "Section title",
+        "purpose": "Section H2."
+      },
+      "block-title": {
+        "displayName": "Block title",
+        "purpose": "Prose block titles, disclosure titles, profile section titles, lead person name."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "H3 and story titles; publication year labels take this size in the measure face at 700."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Literata reading text at a 68ch measure."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Hero paragraph and page leads."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "Masthead lab name only (1.3125rem)."
+      },
+      "initials": {
+        "displayName": "Initials",
+        "purpose": "Person initials on the plate when there is no portrait (2rem)."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Text buttons: Dark, Light, Menu, Close (0.9375rem)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nav, captions, metadata, roles (Public Sans 0.875rem)."
+      },
+      "label-sm": {
+        "displayName": "Label small",
+        "purpose": "Brand sub-line and rail stop names (0.8125rem)."
+      },
+      "measure": {
+        "displayName": "Measure",
+        "purpose": "--font-measure: Public Sans with tabular-nums for scales, years, counts, hosts, CV terms, languages. Rail 0.8125rem/500; block-meta and Figure 1 scale 600 in lamp-ink; pub-year label at Title size 700. Replaced JetBrains Mono because the slashed zero read as a typo."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "JetBrains Mono for code blocks, inline code, code-block and download file names only."
+      }
     },
-    "shadows": [],
-    "motion": [],
-    "motionPolicy": "None. No transitions, animations, scroll reveals, hover transforms or view transitions. State changes (rail current stop, nav current, hover underline colour, theme) are instant.",
+    "shadows": [
+      {
+        "name": "marker-knockout",
+        "value": "0 0 0 3px var(--ground)",
+        "purpose": "Flat ground-coloured ring that cuts the rail marker out of the scale line. Not elevation; the only box-shadow in the system."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The one curve for everything that travels, settles or unfolds."
+      },
+      {
+        "name": "fade-control",
+        "value": "160ms ease-out",
+        "purpose": "Colour and text-decoration-color on links, nav links, text buttons, gallery captions, profile links, Copy; background-color and color on the ruled button."
+      },
+      {
+        "name": "fade-rail",
+        "value": "200ms ease-out",
+        "purpose": "Rail name and scale colour when the current stop changes."
+      },
+      {
+        "name": "rail-marker",
+        "value": "transform 520ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The single lamp travels along the scale line to the current stop. Placed without transition on load (.rail[style*=\"--marker-y\"]), then .rail--live switches the transition on. Reduced motion: no transition."
+      },
+      {
+        "name": "smooth-scroll",
+        "value": "scroll-behavior: smooth",
+        "purpose": "In-page links, only under prefers-reduced-motion: no-preference."
+      },
+      {
+        "name": "theme-crossfade",
+        "value": "view-transition root 320ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Theme change via document.startViewTransition (skipped under reduced motion). [data-theme-switching] suspends all transitions during the swap."
+      },
+      {
+        "name": "lightbox-appear",
+        "value": "appear 220ms ease-out",
+        "purpose": "Lightbox dialog and ::backdrop fade in."
+      },
+      {
+        "name": "lightbox-focus",
+        "value": "focus-pull 360ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Lightbox image comes into focus on open."
+      },
+      {
+        "name": "lightbox-step",
+        "value": "opacity 220ms ease-out (WAAPI)",
+        "purpose": "Next/previous image fades in."
+      },
+      {
+        "name": "disclosure-unfold",
+        "value": "unfold 260ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Opened body of pub-aside, roster and album."
+      },
+      {
+        "name": "nav-unfold",
+        "value": "unfold 200ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Mobile nav sheet opening."
+      },
+      {
+        "name": "hero-settle",
+        "value": "settle 600ms cubic-bezier(0.16, 1, 0.3, 1) both; delays 0 / 90 / 180 / 220ms",
+        "purpose": "Home hero title, lede, links, then Figure 1 caption, once on load."
+      },
+      {
+        "name": "hero-focus",
+        "value": "focus-pull 650ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both",
+        "purpose": "Figure 1 image comes into focus once on load."
+      }
+    ],
+    "motionPolicy": "Quiet and useful (chosen 2026-12-06). Motion only explains a change: colour fades, the travelling rail lamp, the theme crossfade, things that open fading or unfolding, and the home hero settling once. Banned: hover lifts or transforms, sliding arrows, bounces, loops, slideshows, scroll reveals. Every animation has an opacity-only reduced-motion form.",
     "background": {
       "name": "descent",
       "value": "linear-gradient(180deg, var(--ground) 0, var(--ground) 30rem, var(--ground-deep) 100%)",
       "purpose": "The body ground deepens across the whole document toward the deep footer. The only gradient in the system; never on chrome."
     },
-    "focus": { "value": "outline: 2px solid var(--lamp); outline-offset: 3px", "purpose": "Every focusable element." },
+    "focus": {
+      "value": "outline: 2px solid var(--lamp); outline-offset: 3px",
+      "purpose": "Every focusable element."
+    },
     "breakpoints": [
-      { "name": "nav-collapse", "value": "1340px", "purpose": "Nav moves behind the Menu text button." },
-      { "name": "rail-hide", "value": "960px", "purpose": "Rail hidden; stage and hero become one column." },
-      { "name": "footer-stack", "value": "860px" },
-      { "name": "figure-unfloat", "value": "760px" },
-      { "name": "lead-stack", "value": "700px" },
-      { "name": "compact", "value": "640px", "purpose": "Section padding 3rem; hero links move under the title." },
-      { "name": "small", "value": "560px" }
+      {
+        "name": "nav-collapse",
+        "value": "1340px",
+        "purpose": "Nav moves behind the Menu text button."
+      },
+      {
+        "name": "rail-hide",
+        "value": "960px",
+        "purpose": "Rail hidden; stage and hero become one column."
+      },
+      {
+        "name": "footer-stack",
+        "value": "860px"
+      },
+      {
+        "name": "figure-unfloat",
+        "value": "760px"
+      },
+      {
+        "name": "lead-stack",
+        "value": "700px"
+      },
+      {
+        "name": "compact",
+        "value": "640px",
+        "purpose": "Section padding 3rem; hero links move under the title."
+      },
+      {
+        "name": "small",
+        "value": "560px"
+      }
     ],
     "layout": {
       "page": "1360px",
       "gutter": "clamp(1.125rem, 4vw, 4rem)",
       "railWidth": "16rem",
       "measure": "68ch",
-      "listMeasure": "78ch"
+      "listMeasure": "78ch",
+      "railAxis": "5rem",
+      "stopHeight": "clamp(2.75rem, calc((100vh - 11rem) / var(--stops, 6)), 6.5rem)",
+      "stops": "--stops set inline on .rail by rail() in src/render/layout.ts"
     },
     "contentFields": [
-      { "field": "scale:", "where": "content/pages/*/text/*.txt and stories/*.txt", "drives": "Block meta scale under the block title and the stop's mono value on the rail (text before '·')." },
-      { "field": "banner-caption:", "where": "content/pages/01-home/page.txt", "drives": "Figure 1 legend and alt text." },
-      { "field": "banner-scale:", "where": "content/pages/01-home/page.txt", "drives": "Figure 1 mono scale value." }
-    ]
+      {
+        "field": "scale:",
+        "where": "content/pages/*/text/*.txt and stories/*.txt",
+        "drives": "Block meta scale under the block title; the rail stop's measure (before '·') and, when a subject follows '·', the stop's name (capitalised) with a long tick; the scale order of research stories (largest first, ties and unscaled keep filename order)."
+      },
+      {
+        "field": "banner-caption:",
+        "where": "content/pages/01-home/page.txt",
+        "drives": "Figure 1 legend and alt text."
+      },
+      {
+        "field": "banner-scale:",
+        "where": "content/pages/01-home/page.txt",
+        "drives": "Figure 1 scale value (measure face, lamp-ink)."
+      }
+    ],
+    "keyframes": {
+      "settle": "from { opacity: 0; transform: translateY(0.375rem) }",
+      "focus-pull": "from { opacity: 0; filter: blur(10px); transform: scale(1.02) }",
+      "unfold": "from { opacity: 0; transform: translateY(-0.25rem) }",
+      "appear": "from { opacity: 0 }",
+      "reducedMotion": "Under prefers-reduced-motion: reduce, settle, focus-pull and unfold are redefined as opacity-only; the marker jumps; no smooth scroll; no theme crossfade."
+    },
+    "browserChrome": {
+      "caretColor": "var(--lamp-ink)",
+      "accentColor": "var(--lamp)",
+      "scrollbarColor": "var(--rule-strong) transparent"
+    },
+    "favicon": {
+      "files": [
+        "public/favicon.svg",
+        "public/favicon-32.png",
+        "public/apple-touch-icon.png"
+      ],
+      "description": "KBH monogram: chalk (#eef3f6) letters drawn as paths on a deep (#0f2233) rounded square (rx 12 of 64), amber lamp dot (#c98b2b) lower right. PNGs are square renders of the SVG (rendered with the impeccable shot tool; no generator script). Linked with ?v=2 cache-busting in src/render/layout.ts.",
+      "note": "The rounded tile is a platform-icon exception to the 2px radius rule."
+    }
   },
   "components": [
     {
       "name": "Link",
       "kind": "custom",
-      "description": "Ink text with a 2px lamp underline; hover turns the underline to the text colour.",
+      "description": "Ink text with a 2px lamp underline; hover fades the underline to the text colour (160ms).",
       "html": "<p class=\"ds-p\">Read <a class=\"ds-link\" href=\"#\">Our research</a> or <a class=\"ds-link ds-link--quiet\" href=\"#\">a story title</a>.</p>",
-      "css": ".ds-p { font-family: var(--font-body); font-size: 1.0625rem; color: var(--ink); } .ds-link { color: var(--ink); text-decoration-line: underline; text-decoration-color: var(--lamp); text-decoration-thickness: 2px; text-underline-offset: 0.22em; } .ds-link:hover { text-decoration-color: currentColor; } .ds-link--quiet { text-decoration-color: var(--rule-strong); } .ds-link--quiet:hover { text-decoration-color: var(--lamp); } .ds-link:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }"
+      "css": ".ds-p { font-family: var(--font-body); font-size: 1.0625rem; color: var(--ink); } .ds-link { color: var(--ink); text-decoration-line: underline; text-decoration-color: var(--lamp); text-decoration-thickness: 2px; text-underline-offset: 0.22em; transition: color 160ms ease-out, text-decoration-color 160ms ease-out; } .ds-link:hover { text-decoration-color: currentColor; } .ds-link--quiet { text-decoration-color: var(--rule-strong); } .ds-link--quiet:hover { text-decoration-color: var(--lamp); } .ds-link:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }"
     },
     {
       "name": "Button",
       "kind": "button",
       "refersTo": "button",
-      "description": "A word inside a 1px ink rule; inverts on hover. Rare.",
+      "description": "A word inside a 1px ink rule; fades to an ink fill on hover. Rare.",
       "html": "<a class=\"ds-button\" href=\"#\">Download</a>",
-      "css": ".ds-button { display: inline-flex; align-items: center; padding: 0.55rem 1rem; border: 1px solid var(--ink); border-radius: 2px; font-family: var(--font-head); font-size: 0.875rem; font-weight: 600; color: var(--ink); text-decoration: none; } .ds-button:hover { background: var(--ink); color: var(--ground); } .ds-button:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }"
+      "css": ".ds-button { display: inline-flex; align-items: center; padding: 0.55rem 1rem; border: 1px solid var(--ink); border-radius: 2px; font-family: var(--font-head); font-size: 0.875rem; font-weight: 600; color: var(--ink); text-decoration: none; transition: background-color 160ms ease-out, color 160ms ease-out; } .ds-button:hover { background: var(--ink); color: var(--ground); } .ds-button:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }"
     },
     {
       "name": "Text Button",
@@ -90,7 +397,7 @@
       "refersTo": "text-button",
       "description": "A plain word (Dark, Light, Menu, Close) instead of an icon tile.",
       "html": "<button class=\"ds-text-button\" type=\"button\">Dark</button>",
-      "css": ".ds-text-button { appearance: none; background: none; border: 0; padding: 0.5rem 0; font-family: var(--font-head); font-size: 0.9375rem; color: var(--ink-muted); cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 0.45em; } .ds-text-button:hover { color: var(--ink); text-decoration-color: var(--rule-strong); } .ds-text-button:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }"
+      "css": ".ds-text-button { appearance: none; background: none; border: 0; padding: 0.5rem 0; font-family: var(--font-head); font-size: 0.9375rem; color: var(--ink-muted); cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 0.45em; transition: color 160ms ease-out, text-decoration-color 160ms ease-out; } .ds-text-button:hover { color: var(--ink); text-decoration-color: var(--rule-strong); } .ds-text-button:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }"
     },
     {
       "name": "Navigation",
@@ -98,79 +405,111 @@
       "refersTo": "nav-link",
       "description": "Text nav; current page in ink 600 with a lamp underline.",
       "html": "<nav class=\"ds-nav\"><a class=\"ds-nav__link\" href=\"#\" aria-current=\"page\">Home</a><a class=\"ds-nav__link\" href=\"#\">Research</a><a class=\"ds-nav__link\" href=\"#\">Publications</a><a class=\"ds-nav__link\" href=\"#\">Contact</a></nav>",
-      "css": ".ds-nav { display: flex; column-gap: 1.15rem; } .ds-nav__link { font-family: var(--font-head); font-size: 0.875rem; color: var(--ink-muted); text-decoration: none; padding-block: 0.5rem; } .ds-nav__link:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule-strong); } .ds-nav__link[aria-current=\"page\"] { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--lamp); text-decoration-thickness: 2px; text-underline-offset: 0.45em; } .ds-nav__link:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }"
+      "css": ".ds-nav { display: flex; column-gap: 1.15rem; } .ds-nav__link { font-family: var(--font-head); font-size: 0.875rem; color: var(--ink-muted); text-decoration: none; padding-block: 0.5rem; transition: color 160ms ease-out, text-decoration-color 160ms ease-out; } .ds-nav__link:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule-strong); } .ds-nav__link[aria-current=\"page\"] { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--lamp); text-decoration-thickness: 2px; text-underline-offset: 0.45em; } .ds-nav__link:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }"
     },
     {
       "name": "Scale Rail",
       "kind": "nav",
       "refersTo": "rail-stop-current",
-      "description": "Signature: the page's contents on a 1px scale line, mono scale values, lamp dot on the current stop. Scroll-synced, instant.",
-      "html": "<nav class=\"ds-rail\"><p class=\"ds-rail__title\">On this page</p><ol class=\"ds-rail__list\"><li class=\"ds-rail__stop\" aria-current=\"true\"><a href=\"#\"><span class=\"ds-rail__scale\">1 m</span><span class=\"ds-rail__name\">Inflammation, resolved</span></a></li><li class=\"ds-rail__stop\"><a href=\"#\"><span class=\"ds-rail__scale\">10 cm</span><span class=\"ds-rail__name\">How we work</span></a></li><li class=\"ds-rail__stop\"><a href=\"#\"><span class=\"ds-rail__scale\">10 µm</span><span class=\"ds-rail__name\">What we are working on</span></a></li><li class=\"ds-rail__stop\"><a href=\"#\"><span class=\"ds-rail__scale\"></span><span class=\"ds-rail__name\">Principal investigator</span></a></li></ol></nav>",
-      "css": ".ds-rail { width: 16rem; } .ds-rail__title { font-family: var(--font-head); font-size: 0.75rem; font-weight: 600; color: var(--ink-faint); margin: 0 0 1rem; padding-left: 5.25rem; } .ds-rail__list { position: relative; list-style: none; padding: 0; margin: 0; } .ds-rail__list::before { content: \"\"; position: absolute; left: 4.5rem; top: 0.55rem; bottom: 0.55rem; width: 1px; background: var(--rail); } .ds-rail__stop a { position: relative; display: grid; grid-template-columns: 4rem minmax(0, 1fr); column-gap: 1.25rem; align-items: baseline; padding-block: 0.4rem; text-decoration: none; color: var(--ink-muted); } .ds-rail__stop a::before { content: \"\"; position: absolute; left: 4.2rem; top: calc(0.4rem + 0.62em); width: calc(0.6rem + 1px); height: 1px; background: var(--rail); } .ds-rail__scale { font-family: var(--font-mono); font-size: 0.75rem; text-align: right; color: var(--ink-faint); white-space: nowrap; } .ds-rail__name { font-family: var(--font-head); font-size: 0.875rem; line-height: 1.35; } .ds-rail__stop a:hover .ds-rail__name { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 0.25em; } .ds-rail__stop a:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; } .ds-rail__stop[aria-current=\"true\"] a::before { top: calc(0.4rem + 0.62em - 0.3rem); width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--lamp); } .ds-rail__stop[aria-current=\"true\"] .ds-rail__name { color: var(--ink); font-weight: 600; } .ds-rail__stop[aria-current=\"true\"] .ds-rail__scale { color: var(--lamp-ink); }"
+      "description": "Signature gauge: one full-height 1px scale line, stops spaced over the screen height, measured stops named by their subject with a long tick, and a single lamp marker that travels (520ms) to the current stop.",
+      "html": "<nav class=\"ds-rail\" aria-label=\"On this page\" style=\"--stops: 4\"><ol class=\"ds-rail__list\"><li class=\"ds-rail__stop ds-rail__stop--measured\"><a href=\"#\" aria-label=\"1 m, Patients, Inflammation, resolved\"><span class=\"ds-rail__scale\">1 m</span><span class=\"ds-rail__name\">Patients</span></a></li><li class=\"ds-rail__stop ds-rail__stop--measured\" aria-current=\"true\"><a href=\"#\" aria-label=\"1 mm, Tissue, Breaking the stromal barrier\"><span class=\"ds-rail__scale\">1 mm</span><span class=\"ds-rail__name\">Tissue</span></a></li><li class=\"ds-rail__stop ds-rail__stop--measured\"><a href=\"#\" aria-label=\"10 µm, Cells, What we are working on\"><span class=\"ds-rail__scale\">10 µm</span><span class=\"ds-rail__name\">Cells</span></a></li><li class=\"ds-rail__stop\"><a href=\"#\"><span class=\"ds-rail__scale\"></span><span class=\"ds-rail__name\">Principal investigator</span></a></li></ol><span class=\"ds-rail__marker\" aria-hidden=\"true\"></span></nav>",
+      "css": ".ds-rail { --rail-axis: 5rem; --stop-height: 3.25rem; position: relative; width: 16rem; padding-block: 1rem; } .ds-rail::before { content: \"\"; position: absolute; top: 0; bottom: 0; left: var(--rail-axis); width: 1px; background: linear-gradient(to bottom, transparent, var(--rail) 1rem, var(--rail) calc(100% - 1rem), transparent); } .ds-rail__list { list-style: none; padding: 0; margin: 0; } .ds-rail__stop { min-height: var(--stop-height); } .ds-rail__stop a { position: relative; display: grid; grid-template-columns: calc(var(--rail-axis) - 1rem) minmax(0, 1fr); column-gap: 2rem; align-items: baseline; font-family: var(--font-head); font-size: 0.8125rem; line-height: 1.35; text-decoration: none; color: var(--ink-muted); } .ds-rail__stop a::before { content: \"\"; position: absolute; top: calc(0.675em - 0.5px); left: calc(var(--rail-axis) - 0.25rem); width: 0.5rem; height: 1px; background: var(--rail); } .ds-rail__stop--measured a::before { left: calc(var(--rail-axis) - 0.5rem); width: 1rem; background: var(--rule-strong); } .ds-rail__scale { font-family: var(--font-head); font-variant-numeric: tabular-nums; font-size: 0.8125rem; font-weight: 500; text-align: right; color: var(--ink-faint); white-space: nowrap; transition: color 200ms ease-out; } .ds-rail__name { transition: color 200ms ease-out; } .ds-rail__stop a:hover .ds-rail__name { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 0.25em; } .ds-rail__stop a:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; } .ds-rail__stop[aria-current=\"true\"] .ds-rail__name { color: var(--ink); font-weight: 600; } .ds-rail__stop[aria-current=\"true\"] .ds-rail__scale { color: var(--lamp-ink); } .ds-rail__marker { position: absolute; top: 0; left: calc(var(--rail-axis) - 0.3125rem); width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 0 3px var(--ground); transform: translateY(calc(1rem + 3.25rem + 0.675 * 0.8125rem - 0.3125rem)); transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none; } @media (prefers-reduced-motion: reduce) { .ds-rail__marker { transition: none; } }"
     },
     {
       "name": "Block Title with Meta",
       "kind": "custom",
-      "description": "A block heading with its mono scale and subject beneath, never a label above.",
+      "description": "A block heading with its measure (Public Sans 600, tabular figures, lamp-ink) and subject beneath, never a label above.",
       "html": "<div><h2 class=\"ds-block-title\">Breaking the stromal barrier</h2><p class=\"ds-block-meta\"><span class=\"ds-block-meta__scale\">1 mm · tissue</span><span>Pancreatic cancer</span></p></div>",
-      "css": ".ds-block-title { margin: 0; font-family: var(--font-head); font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--ink); } .ds-block-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin: 0.5rem 0 0; font-family: var(--font-head); font-size: 0.875rem; color: var(--ink-muted); } .ds-block-meta__scale { font-family: var(--font-mono); font-size: 0.75rem; color: var(--lamp-ink); padding-top: 0.1em; }"
+      "css": ".ds-block-title { margin: 0; font-family: var(--font-head); font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--ink); } .ds-block-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin: 0.5rem 0 0; font-family: var(--font-head); font-size: 0.875rem; color: var(--ink-muted); } .ds-block-meta__scale { font-family: var(--font-head); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--lamp-ink); }"
     },
     {
       "name": "Story Row",
       "kind": "card",
       "description": "An open row between hairlines (not a card): 4:3 thumbnail, title, block meta, muted summary.",
       "html": "<ul class=\"ds-rows\"><li class=\"ds-row\"><div class=\"ds-row__thumb\"></div><div><h3 class=\"ds-row__title\"><a href=\"#\">Two kinases, two outcomes</a></h3><p class=\"ds-row__meta\"><span class=\"ds-row__scale\">10 cm · mouse</span> Autoimmunity</p><p class=\"ds-row__body\">Side-by-side studies separated dendritic-cell development from disease-driving activation in lupus.</p></div></li></ul>",
-      "css": ".ds-rows { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); } .ds-row { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1.5rem; align-items: start; padding-block: 1.5rem; border-bottom: 1px solid var(--rule); } .ds-row__thumb { aspect-ratio: 4 / 3; background: var(--plate); } .ds-row__title { margin: 0; font-family: var(--font-head); font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.4375rem); font-weight: 600; line-height: 1.3; } .ds-row__title a { color: var(--ink); text-decoration-color: var(--rule-strong); text-decoration-thickness: 2px; text-underline-offset: 0.22em; } .ds-row__title a:hover { text-decoration-color: var(--lamp); } .ds-row__title a:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; } .ds-row__meta { margin: 0.5rem 0 0; font-family: var(--font-head); font-size: 0.875rem; color: var(--ink-muted); } .ds-row__scale { font-family: var(--font-mono); font-size: 0.75rem; color: var(--lamp-ink); margin-right: 0.75rem; } .ds-row__body { margin: 0.5rem 0 0; font-family: var(--font-body); color: var(--ink-muted); }"
+      "css": ".ds-rows { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); } .ds-row { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1.5rem; align-items: start; padding-block: 1.5rem; border-bottom: 1px solid var(--rule); } .ds-row__thumb { aspect-ratio: 4 / 3; background: var(--plate); } .ds-row__title { margin: 0; font-family: var(--font-head); font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.4375rem); font-weight: 600; line-height: 1.3; } .ds-row__title a { color: var(--ink); text-decoration-color: var(--rule-strong); text-decoration-thickness: 2px; text-underline-offset: 0.22em; transition: color 160ms ease-out, text-decoration-color 160ms ease-out; } .ds-row__title a:hover { text-decoration-color: var(--lamp); } .ds-row__title a:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; } .ds-row__meta { margin: 0.5rem 0 0; font-family: var(--font-head); font-size: 0.875rem; color: var(--ink-muted); } .ds-row__scale { font-family: var(--font-head); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--lamp-ink); margin-right: 0.75rem; } .ds-row__body { margin: 0.5rem 0 0; font-family: var(--font-body); color: var(--ink-muted); }"
     },
     {
       "name": "Figure 1",
       "kind": "custom",
-      "description": "The home page's one still figure on the deep load background, with label, mono scale and legend.",
+      "description": "The home page's one still figure on the deep load background, always labelled Figure 1, with measure and legend; it comes into focus once on load.",
       "html": "<figure class=\"ds-figure\"><div class=\"ds-figure__img\"></div><figcaption><span class=\"ds-figure__label\">Figure 1</span><span class=\"ds-figure__scale\">10 µm</span><span>Pancreatic tissue, multiplex immunofluorescence</span></figcaption></figure>",
-      "css": ".ds-figure { margin: 0; max-width: 22rem; } .ds-figure__img { aspect-ratio: 4 / 3; background: var(--deep); } .ds-figure figcaption { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-family: var(--font-head); font-size: 0.875rem; color: var(--ink-muted); } .ds-figure__label { font-weight: 600; color: var(--ink); } .ds-figure__scale { font-family: var(--font-mono); font-size: 0.75rem; color: var(--lamp-ink); }"
+      "css": ".ds-figure { margin: 0; max-width: 22rem; } .ds-figure__img { aspect-ratio: 4 / 3; background: var(--deep); } .ds-figure figcaption { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-family: var(--font-head); font-size: 0.875rem; color: var(--ink-muted); } .ds-figure__label { font-weight: 600; color: var(--ink); } .ds-figure__scale { font-family: var(--font-head); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--lamp-ink); } .ds-figure__img { animation: ds-focus-pull 650ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both; } @keyframes ds-focus-pull { from { opacity: 0; filter: blur(10px); transform: scale(1.02); } } @media (prefers-reduced-motion: reduce) { @keyframes ds-focus-pull { from { opacity: 0; } } }"
     },
     {
       "name": "Code Block",
       "kind": "custom",
       "refersTo": "code-block",
-      "description": "Code on the deep ground with a mono file name and an underlined Copy word.",
+      "description": "Code on the deep ground in JetBrains Mono, with a mono file name and an underlined Copy word.",
       "html": "<div class=\"ds-code\"><div class=\"ds-code__head\"><span class=\"ds-code__name\">analysis.py</span><span class=\"ds-code__lang\">Python</span><button class=\"ds-code__copy\" type=\"button\">Copy</button></div><pre class=\"ds-code__body\"><code>import numpy as np</code></pre></div>",
-      "css": ".ds-code { background: var(--deep); color: var(--chalk); border-radius: 2px; overflow: hidden; } .ds-code__head { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem; border-bottom: 1px solid rgba(169, 188, 203, 0.2); font-family: var(--font-head); font-size: 0.75rem; } .ds-code__name { font-family: var(--font-mono); } .ds-code__lang { color: var(--chalk-muted); margin-right: auto; } .ds-code__copy { appearance: none; background: none; border: 0; padding: 0.25rem 0; color: var(--chalk); font: 600 0.75rem var(--font-head); cursor: pointer; text-decoration: underline; text-decoration-color: rgba(212, 157, 67, 0.8); text-underline-offset: 0.3em; } .ds-code__copy:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; } .ds-code__body { margin: 0; padding: 1rem; font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.6; overflow-x: auto; }"
+      "css": ".ds-code { background: var(--deep); color: var(--chalk); border-radius: 2px; overflow: hidden; } .ds-code__head { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem; border-bottom: 1px solid rgba(169, 188, 203, 0.2); font-family: var(--font-head); font-size: 0.75rem; } .ds-code__name { font-family: var(--font-mono); } .ds-code__lang { color: var(--chalk-muted); margin-right: auto; } .ds-code__copy { appearance: none; background: none; border: 0; padding: 0.25rem 0; color: var(--chalk); font: 600 0.75rem var(--font-head); cursor: pointer; text-decoration: underline; text-decoration-color: rgba(212, 157, 67, 0.8); text-underline-offset: 0.3em; transition: color 160ms ease-out, text-decoration-color 160ms ease-out; } .ds-code__copy:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; } .ds-code__body { margin: 0; padding: 1rem; font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.6; overflow-x: auto; }"
     }
   ],
   "narrative": {
     "northStar": "Scale Descent",
-    "overview": "The site reads as a descent through biological scale, from patients and mouse models to tissue, immune cells, membrane and the S1P molecule. The page itself descends: a pale surface at the top deepens toward the foot of the content, and the footer sits at depth in deep ink. A scale rail in the left margin is the page's table of contents, and each stop on it carries the scale its section works at. Dark mode is the whole page at depth: ink ground, chalk text, the same amber lamp.\n\nThe register is an academic lab record, not a product page. Structure comes from hairline rules, the rail and type; there are no cards, no shadows, no glows and no motion of any kind. Images are figures with legends. One amber accent, the lamp, marks \"you are here\" and underlines every link; its scarcity is what makes it legible.\n\nThe system is driven by content files lab members edit. A `scale:` line on a text section or story labels its block and its rail stop; `banner-caption:` and `banner-scale:` in the home `page.txt` caption the one still figure. Missing values draw nothing rather than a placeholder.",
+    "overview": "The site reads as a descent through biological scale, from patients and mouse models to tissue, immune cells, membrane and the S1P molecule. The page itself descends: a pale surface at the top deepens toward the foot of the content, and the footer sits at depth in deep ink. A scale rail in the left margin is a gauge and the page's table of contents at once: one scale line runs the height of the page, each section is a tick on it, and the amber lamp travels down the line to the section being read. Research stories are ordered by scale, largest first, so the page and the rail read from patient to molecule. Dark mode is the whole page at depth: ink ground, chalk text, the same amber lamp.\n\nThe register is an academic lab record, not a product page. Structure comes from hairline rules, the rail and type; there are no cards, no shadows and no glows. Motion is quiet and useful: it explains a change (a fade, the lamp travelling, a disclosure unfolding, the home figure coming into focus once) and never decorates. Images are figures with legends. One amber accent, the lamp, marks \"you are here\" and underlines every link; its scarcity is what makes it legible.\n\nThe system is driven by content files lab members edit. A `scale:` line on a text section or story labels its block, names its rail stop and orders the stories; `banner-caption:` and `banner-scale:` in the home `page.txt` caption the one still figure. Missing values draw nothing rather than a placeholder.",
     "keyCharacteristics": [
       "Surface-to-depth ground: pale blue-grey at the top, deep ink footer.",
-      "One accent (lamp amber) for current position and link underlines only.",
-      "Scale rail: a sticky, scroll-synced contents list with mono scale values.",
-      "Public Sans headings, Literata reading text, JetBrains Mono for scales, years and counts.",
+      "One accent (lamp amber) for current position, link underlines and focus only.",
+      "Scale rail: a full-height scale line with ticks spaced like a gauge and a single travelling lamp.",
+      "Stories ordered by scale, largest first.",
+      "Public Sans headings, Literata reading text, Public Sans with tabular figures for measures, JetBrains Mono for code only.",
       "Hairline rules instead of containers; 2px radius where any corner shows.",
-      "No motion: every state change is instant."
+      "Quiet motion: colour fades, one travelling lamp, one settle on the home hero; all of it reduced to opacity under reduced motion."
     ],
     "rules": [
-      { "name": "The One Lamp Rule", "body": "Amber means \"you are here\" or \"this is a link\". It is never a background, a badge, a heading colour or decoration.", "section": "colors" },
-      { "name": "The Depth Rule", "body": "Darkness means depth. Only the footer, code blocks and the dark theme sit on the deep ground; nothing else gets a dark panel.", "section": "colors" },
-      { "name": "The Paper Figure Rule", "body": "Figures always sit on the light figure plate, in both themes.", "section": "colors" },
-      { "name": "The Mono Means Measure Rule", "body": "JetBrains Mono is used only for measurements and records: scale values, years, counts, hosts, code and file names. Never for headings or prose.", "section": "typography" },
-      { "name": "The No Label Above Rule", "body": "A heading has nothing stacked above it; its scale sits beneath it in the block meta or in the rail.", "section": "typography" },
-      { "name": "The Hairline Rule", "body": "If two things need separating, draw a 1px rule (rule or rule-strong) between them. Never a box, a fill or a shadow.", "section": "elevation" },
-      { "name": "The Still Page Rule", "body": "Nothing moves. No transitions, scroll reveals, hover lifts or sliding arrows; hover changes only colour or underline colour, instantly.", "section": "elevation" }
+      {
+        "name": "The One Lamp Rule",
+        "body": "Amber means \"you are here\" or \"this is a link\". It is never a background, a badge, a heading colour or decoration. The favicon's lamp dot is the same mark: the lab, located.",
+        "section": "colors"
+      },
+      {
+        "name": "The Depth Rule",
+        "body": "Darkness means depth. Only the footer, code blocks and the dark theme sit on the deep ground; nothing else gets a dark panel.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper Figure Rule",
+        "body": "Figures always sit on the light figure plate, in both themes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Scale Bar Rule",
+        "body": "Measures, years and counts are set in Public Sans with tabular figures (`--font-measure`), never in mono. JetBrains Mono is only for code and file names.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Label Above Rule",
+        "body": "A heading has nothing stacked above it; its scale sits beneath it in the block meta or in the rail.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "If two things need separating, draw a 1px rule (rule or rule-strong) between them. Never a box, a fill or a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Quiet Motion Rule",
+        "body": "Motion only explains a change, never decorates. Colour and underline colour fade in 160ms ease-out; things that appear fade or unfold once; the lamp travels to where you are. One curve, `cubic-bezier(0.16, 1, 0.3, 1)`, for everything that travels. No hover lifts, sliding arrows, bounces, loops or scroll reveals. Under `prefers-reduced-motion: reduce` every keyframe is redefined as opacity only, the marker jumps, scrolling is instant and the theme swaps without a crossfade.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "Do separate content with 1px rules (rule, rule-strong) and whitespace from the 0.25rem scale.",
       "Do reserve the lamp for the current position, link underlines and focus.",
-      "Do set scale values, years and counts in JetBrains Mono at 0.75 to 0.875rem.",
+      "Do set measures, years and counts in Public Sans with tabular figures (`--font-measure`).",
       "Do mark every section a renderer emits with `stop()` so it appears on the rail, and drive its scale from a `scale:` line in the content file.",
+      "Do order research stories by scale, largest first.",
       "Do let absent content draw nothing: no rail under two stops, no block meta without a scale, no hero figure without a banner image.",
       "Do keep figures on the light figure plate in both themes.",
-      "Do keep the home page to one still figure (\"Figure 1\") and interior pages without banners."
+      "Do keep the home page to one still figure (\"Figure 1\") and interior pages without banners.",
+      "Do give every animation a reduced-motion form that keeps the fade and drops the travel."
     ],
     "donts": [
       "Don't use cards, shadows, glows or filled panels; only the footer and code blocks sit on depth.",
-      "Don't add motion: no transitions, scroll reveals, hover transforms, slideshows or view-transition slides.",
-      "Don't use a radius other than 2px, or pill shapes.",
+      "Don't add decorative motion: no hover lifts or transforms, sliding arrows, bounces, loops, slideshows or scroll reveals. The home hero settles once; nothing else animates on load.",
+      "Don't use JetBrains Mono for numbers a reader reads as a measure; it is for code and file names.",
+      "Don't use a radius other than 2px, or pill shapes, on the page.",
       "Don't add a second accent colour, or use amber as a fill or heading colour.",
       "Don't put a label or kicker above a heading.",
       "Don't use arrow buttons or icon tiles for actions; actions are underlined words or the ruled button.",

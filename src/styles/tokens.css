@@ -116,6 +116,8 @@
   --font-head: "Public Sans", "Segoe UI", system-ui, sans-serif;
   --font-body: "Literata", Georgia, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  /* Measures, years and counts: the sans with fixed-width figures, as on a scale bar. */
+  --font-measure: var(--font-head);
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -148,6 +150,8 @@
   --page: 1360px;
   --gutter: clamp(1.125rem, 4vw, 4rem);
   --rail-width: 16rem;
+  /* Where the scale line runs, measured from the rail's left edge. */
+  --rail-axis: 5rem;
 }
 
 @media (prefers-color-scheme: dark) {

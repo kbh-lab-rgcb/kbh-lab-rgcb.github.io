@@ -36,36 +36,42 @@ function railStops(body: string): Stop[] {
 }
 
 /**
- * The scale rail: the page's contents, down the left margin.
+ * The scale rail: a gauge down the left margin that is also the page's contents.
  *
- * Each entry is a stop, with its scale (or year, or count) set in the mono
- * column beside it, so a reader sees at a glance both what the page holds and
- * where on the way from patient to molecule each part of it sits. The current
- * stop is marked by `main.js` as the page scrolls; without the script the first
- * one stays marked and every link still works.
+ * A stop with a `scale:` line ("10 µm · cells") is a measured tick: the measure
+ * sits in the measure column and its subject names the stop, so the rail reads as
+ * a descent from patient to molecule. A stop without one (a year, a count, or
+ * nothing) keeps its own title. The link's accessible name carries the full
+ * section title as well, so nothing is lost by the shorter label.
+ *
+ * `--stops` lets the stylesheet space the ticks like a gauge over the height of
+ * the screen. The marker is placed by `main.js`; without the script the first
+ * stop is marked in CSS and every link still works.
  *
  * Fewer than two stops is not a contents list, so the page gets no rail at all.
  */
 function rail(stops: Stop[]): string {
   if (stops.length < 2) return "";
   return join([
-    '<nav class="rail" data-rail aria-label="On this page">',
-    '<p class="rail__title">On this page</p>',
+    `<nav class="rail" data-rail aria-label="On this page" style="--stops: ${stops.length}">`,
     '<ol class="rail__list">',
     stops
-      .map((stop, index) =>
-        join([
-          `<li class="rail__stop"${index === 0 ? ' aria-current="true"' : ""}>`,
-          `<a href="#${stop.id}">`,
-          // Only the measure goes in the narrow column: "10 µm · cells" → "10 µm".
-          `<span class="rail__scale">${stop.label.split("·")[0]!.trim()}</span>`,
-          `<span class="rail__name">${stop.title}</span>`,
+      .map((stop, index) => {
+        const [measure = "", subject = ""] = stop.label.split("·").map((part) => part.trim());
+        const name = subject ? subject[0]!.toUpperCase() + subject.slice(1) : stop.title;
+        const label = [measure, name, subject && name !== stop.title ? stop.title : ""].filter(Boolean).join(", ");
+        return join([
+          `<li class="rail__stop${subject ? " rail__stop--measured" : ""}"${index === 0 ? ' aria-current="true"' : ""}>`,
+          `<a href="#${stop.id}"${label !== name ? ` aria-label="${label}"` : ""}>`,
+          `<span class="rail__scale">${measure}</span>`,
+          `<span class="rail__name">${name}</span>`,
           "</a>",
           "</li>",
-        ]),
-      )
+        ]);
+      })
       .join(""),
     "</ol>",
+    '<span class="rail__marker" aria-hidden="true"></span>',
     "</nav>",
   ]);
 }
@@ -238,7 +244,11 @@ export function renderDocument(options: {
     shareUrl ? '<meta name="twitter:card" content="summary_large_image">' : "",
     '<meta name="theme-color" content="#f3f6f7" media="(prefers-color-scheme: light)">',
     '<meta name="theme-color" content="#0f2233" media="(prefers-color-scheme: dark)">',
-    `<link rel="icon" href="${esc(rel(depth, "favicon.svg"))}" type="image/svg+xml">`,
+    // The version query makes browsers drop an icon they cached from the old
+    // design; bump it whenever the icon files change.
+    `<link rel="icon" href="${esc(rel(depth, "favicon.svg"))}?v=2" type="image/svg+xml">`,
+    `<link rel="icon" href="${esc(rel(depth, "favicon-32.png"))}?v=2" type="image/png" sizes="32x32">`,
+    `<link rel="apple-touch-icon" href="${esc(rel(depth, "apple-touch-icon.png"))}?v=2">`,
     `<link rel="stylesheet" href="${esc(rel(depth, "styles.css"))}">`,
     `<script>${THEME_BOOT}</script>`,
     "</head>",
